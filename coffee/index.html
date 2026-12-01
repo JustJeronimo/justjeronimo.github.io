@@ -874,7 +874,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.24 · 19 Nov 2026';
+const APP_VERSION = '1.25 · 1 Dec 2026';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -936,6 +936,28 @@ function curPlan(){
   if(last?.advice?.next) { const n = last.advice.next; return { ...brewFrom(last), ...Object.fromEntries(Object.entries(n).filter(([,v]) => v != null && v !== '')), source: last.advice.rule ? 'Quick tip from your last cup' : 'AI suggestion from your last cup' }; }
   if(last) return { ...brewFrom(last), source:'Same as your last brew' };
   return { setupId: curSetup()?.id, dose:15, water:250, grind: gStart(curSetup()), temp:94, bloomWater:45, bloomTime:45, targetTime:'3:00', source:'Starter recipe' };
+}
+/* portions (v1.25): a recipe scaled to another dose. Water and bloom keep their ratios; a bigger bed drains slower,
+   so every doubling adds ~40 s to the target and goes one grinder step coarser (half: the reverse). */
+const r5 = x => Math.round(x / 5) * 5;
+function scaleRecipe(r, dose, setup){
+  if(!r || !r.dose || !dose || Math.abs(dose - r.dose) < .01) return { ...r };
+  const f = dose / r.dose, steps = Math.round(Math.log2(f));
+  const t = parseTime(r.targetTime) || 180;
+  return { ...r, dose, water: r5((r.water || 250) * f), bloomWater: r5((r.bloomWater ?? Math.round(r.dose * 3)) * f),
+    grind: steps ? shiftGrind(r.grind, steps, setup) : r.grind, targetTime: fmtTime(Math.max(90, Math.min(420, r5(t + 40 * Math.log2(f))))) };
+}
+/* what to brew with these beans: your last cup of them on this setup (its tip if there is one), else the beans'
+   own suggested recipe; then sized to the portion you're brewing now */
+function planFor(bean, setup, dose){
+  const last = S.brews.find(b => b.beanId === bean.id && (!setup || b.setupId === setup.id));
+  let r, source;
+  if(last?.advice?.next){ r = { ...brewFrom(last), ...Object.fromEntries(Object.entries(last.advice.next).filter(([,v]) => v != null && v !== '')) }; source = 'Tip from your last cup of ' + beanLabel(bean); }
+  else if(last){ r = { ...brewFrom(last), targetTime: last.targetTime || '3:00' }; source = 'Your last cup of ' + beanLabel(bean); }
+  else { r = (setup && bean.recipes?.[setup.id]) || (setup && starterRecipe(bean, setup)); source = 'Suggested for ' + beanLabel(bean); }
+  if(!r) return null;
+  const { pours, why, at, ...core } = r;
+  return { ...scaleRecipe(core, dose || core.dose, setup), setupId: setup?.id, beanId: bean.id, source };
 }
 function setPlan(p, source){ const { fromAdvice, ...rest } = p; save({ ...S.prefs, plan: { ...rest, source, at: Date.now() } }); }
 function pourPlan(p){
@@ -1371,6 +1393,29 @@ function recipeSliders(p, setup){
     ${srow('p-bt','Bloom time', p.bloomTime ?? 45, 0, 90, 5, 's')}
   </div>`;
 }
+/* move Coffee and water, bloom, target time and grind follow (scaleRecipe); move any of those yourself and
+   that becomes the new base, so the next Coffee change keeps your ratio */
+function linkPortion(root, setup){
+  const R = id => root.querySelector('#' + id), dose = R('p-dose'); if(!dose) return;
+  let linking = false, base = null;
+  const snap = () => { base = { dose: +dose.value, water: +R('p-water').value, bloomWater: +R('p-bw').value,
+    targetTime: fmtTime(+(R('p-target')?.value || 180)), grind: readGrind() }; };
+  const put = (id, v) => { const r = R(id); if(!r || v == null || isNaN(v)) return; v = Math.max(+r.min, Math.min(+r.max, v)); if(+r.value === v) return; r.value = v; r.dispatchEvent(new Event('input', { bubbles:true })); };
+  const note = document.createElement('p'); note.className = 'foot'; note.id = 'p-link'; note.setAttribute('aria-live', 'polite');
+  const tg = R('p-target'); (tg ? tg.closest('.grp') : dose.closest('.grp')).after(note);
+  const say = f => { const x = Math.round(f * 100) / 100, steps = Math.round(Math.log2(f));
+    note.textContent = Math.abs(f - 1) < .01 ? '' : `${x === 2 ? 'Double' : x === .5 ? 'Half' : '×' + x} portion: water, bloom and time follow${steps ? `, grind ${Math.abs(steps)} step${Math.abs(steps) > 1 ? 's' : ''} ${steps > 0 ? 'coarser' : 'finer'}` : ''}.`; };
+  snap();
+  dose.addEventListener('input', () => {
+    if(linking || !base.dose) return; linking = true;
+    const n = scaleRecipe(base, +dose.value, setup);
+    put('p-water', n.water); put('p-bw', n.bloomWater); put('p-target', parseTime(n.targetTime));
+    const g = R('g-range'); if(g && n.grind !== base.grind){ const i = gIdx(GMAP[g.dataset.gid], n.grind); put('g-range', i); }
+    else if(g){ put('g-range', gIdx(GMAP[g.dataset.gid], base.grind)); }
+    linking = false; say(+dose.value / base.dose);
+  });
+  ['p-water', 'p-bw', 'p-target', 'g-range', 'g-text'].forEach(id => R(id)?.addEventListener('input', () => { if(!linking){ snap(); note.textContent = ''; } }));
+}
 function readRecipe(){ return { dose: num($('#p-dose').value), water: num($('#p-water').value), grind: readGrind(), temp: num($('#p-temp').value), bloomWater: num($('#p-bw').value), bloomTime: num($('#p-bt').value) }; }
 
 /* ---------- timer ---------- */
@@ -1798,7 +1843,7 @@ function openPlanForm(){
   const p = curPlan(), st = setupById(p.setupId) || curSetup();
   openSheet('Adjust recipe', `<form id="plan-form">${recipeSliders(p, st)}
     <div class="grp dk-wrap" style="margin-top:8px">${srow('p-target','Target time', parseTime(p.targetTime) || 180, 90, 360, 5, 'time')}</div></form>`, { form:'plan-form' });
-  wireSliders($('#sheet-body'));
+  wireSliders($('#sheet-body')); linkPortion($('#plan-form'), st);
   $('#plan-form').onsubmit = e => { e.preventDefault(); setPlan({ ...p, ...readRecipe(), targetTime: fmtTime(+$('#p-target').value) }, 'Adjusted by you'); closeSheet(); };
 }
 
@@ -2023,7 +2068,10 @@ async function changeBean(id, patch){
   const old = beanById(id); if(!old) return;
   const b = { ...old, ...patch }, st = curSetup();
   if(st){ const r = starterRecipe(b, st); if(r) b.recipes = { ...(b.recipes || {}), [st.id]: { ...r, at: Date.now() } }; }
-  await save(b); refreshBeanDetail(id);
+  await save(b);
+  const p = S.prefs.plan;
+  if(p && p.beanId === id && st && !S.brews.some(x => x.beanId === id)){ const q = planFor(b, st, p.dose); if(q) await save({ ...S.prefs, plan: { ...q, at: Date.now() } }); }
+  refreshBeanDetail(id);
 }
 async function beanRecipe(id){
   const b = beanById(id), st = curSetup(); if(!b || !st) return;
@@ -2502,7 +2550,8 @@ const ACT = {
   timerSkip(){ if(!T.run) return; const L = phases(curPlan()).list, nx = L[phaseIdx(L, tNow() / 1000) + 1]; if(!nx) return; T.acc = nx.at * 1000; T.start = Date.now(); paintTimer(); },
   timerReset(){ stopTimer(true); flow.step = 3; render(); },
   step(i){ goStep(+i); },
-  pickBean(id){ const p = curPlan(); flow.noBean = false; const n = S.setups.length ? 2 : 1; flow.step = n; setPlan({ ...p, beanId: id }, p.source); goStep(n); },
+  pickBean(id){ const p = curPlan(), b = beanById(id); flow.noBean = false; const n = S.setups.length ? 2 : 1; flow.step = n;
+    const q = b && p.beanId !== id ? planFor(b, curSetup(), p.dose) : null; q ? setPlan(q, q.source) : setPlan({ ...p, beanId: id }, p.source); goStep(n); },
   noBean(){ flow.noBean = true; goStep(S.setups.length ? 2 : 1); },
   pickSetup(id){ flow.step = 2; switchSetup(id); goStep(2); },
   useRecipe(){ goStep(3); },

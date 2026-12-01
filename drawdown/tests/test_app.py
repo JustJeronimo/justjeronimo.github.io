@@ -150,7 +150,25 @@ with sync_playwright() as p:
     check('grind slider steps the Ode dial', pg.evaluate("readGrind()") == '4.2', pg.evaluate("readGrind()"))
     pg.screenshot(path='/tmp/drawdown-sliders.png')
     pg.click('#sheet-save'); pg.wait_for_timeout(500)
-    check('adjust saves', pg.evaluate("curPlan().water") == 210 and pg.evaluate("curPlan().dose") == 16.5 and pg.evaluate("curPlan().grind") == '4.2', str(pg.evaluate("curPlan()")))
+    check('adjust saves', pg.evaluate("curPlan().water") == 230 and pg.evaluate("curPlan().dose") == 16.5 and pg.evaluate("curPlan().grind") == '4.2', str(pg.evaluate("curPlan()")))
+    # 2c. portions: coffee drives water, bloom, time and grind; your own tweaks become the new base
+    pg.evaluate("save({ ...S.prefs, plan:{ dose:15, water:250, grind:'4.1', temp:94, bloomWater:45, bloomTime:45, targetTime:'3:00', source:'x' } })"); pg.wait_for_timeout(200)
+    pg.click('[data-act=editPlan]'); pg.wait_for_timeout(700)
+    setv = "([id, v]) => { const r = document.getElementById(id); r.value = v; r.dispatchEvent(new Event('input', { bubbles:true })); }"
+    val = lambda i: pg.evaluate(f"+document.getElementById('{i}').value")
+    pg.evaluate(setv, ['p-dose', 30]); pg.wait_for_timeout(200)
+    check('double portion: water, bloom, time follow', (val('p-water'), val('p-bw'), val('p-target')) == (500, 90, 220), str((val('p-water'), val('p-bw'), val('p-target'))))
+    check('double portion: one step coarser', pg.evaluate("readGrind()") == '4.2' and 'Double portion' in pg.inner_text('#p-link'), pg.evaluate("readGrind()") + ' ' + pg.inner_text('#p-link'))
+    pg.evaluate(setv, ['p-dose', 15]); pg.wait_for_timeout(200)
+    check('back to one portion restores the recipe', (val('p-water'), val('p-bw'), val('p-target')) == (250, 45, 180) and pg.evaluate("readGrind()") == '4.1')
+    pg.evaluate(setv, ['p-water', 240]); pg.evaluate(setv, ['p-dose', 20]); pg.wait_for_timeout(200)
+    check('your ratio is kept when the portion changes', val('p-water') == 320, str(val('p-water')))
+    pg.evaluate('closeSheet()'); pg.wait_for_timeout(500)
+    # picking other beans brings their recipe, at your portion
+    pg.evaluate("save({ ...S.prefs, plan:{ dose:30, water:500, grind:'4.2', temp:94, bloomWater:90, bloomTime:45, targetTime:'3:40', source:'x', beanId:'nope' } })"); pg.wait_for_timeout(200)
+    pg.evaluate("ACT.pickBean('bean_a')"); pg.wait_for_timeout(300)
+    pb = pg.evaluate("curPlan()")
+    check('picked beans: their recipe at your portion', pb.get('beanId') == 'bean_a' and pb.get('dose') == 30 and pb.get('water', 0) >= 480, str(pb))
     pg.evaluate("save({ ...S.prefs, plan:null })"); pg.wait_for_timeout(300)
 
     # 2b. roast level from tasting notes alone (flavour-wheel lexicon)
