@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spreken B1 oefenen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient coach; clear and calm, never childish.
+   IDEA: the exam booth: headphones, a task on screen, a beep, a ring that counts down.
+   PICTURE: the booth card itself with the big countdown ring and mic, then the marked-up answer.
+   COLOUR and TYPE: Delft blue booth on white, one orange accent for "speak now"; Outfit titles, Atkinson Hyperlegible body.
+   LAYOUT: tabs, then the booth at the top, feedback below in one readable column. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1530);--ink:light-dark(#10193a,#eef2ff);--mut:light-dark(#53608a,#a9b5dc);
+--line:light-dark(#dfe4f2,#25335e);--card:light-dark(#f6f8fd,#111f45);--blue:#14306b;--blue2:#1e44a0;--acc:#ff6b1a;--ok:light-dark(#0f7a4b,#4fd69a);--bad:light-dark(#c2261b,#ff8a80);--warn:light-dark(#9a6200,#ffc561)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,36px)}h2{font-size:24px}h3{font-size:18px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:20px 0 6px}
+header p{margin:6px 0 0;color:var(--mut);font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+nav button{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button{font:inherit}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--blue2);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn.acc{background:var(--acc);color:#1b0b00}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.booth{background:linear-gradient(160deg,#173a85,#0f2558);color:#eef3ff;border-radius:22px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;box-shadow:0 18px 40px -22px #0f2558}
+.booth .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
+.chip{background:#ffffff1f;border-radius:999px;padding:3px 11px;font-size:14px}
+.sit{color:#c9d6ff;margin:0 0 8px}
+.q{font-size:21px;font-weight:700;margin:0 0 10px;line-height:1.35}
+.need{font-size:15px;color:#ffd2b5;margin:4px 0 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 4px}
+.pic{background:#fff;color:#14306b;border-radius:12px;padding:6px;font-size:14px;line-height:1.35;position:relative;margin:0}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:320/220;border-radius:8px}
+.pic figcaption{padding:6px 4px 2px;color:#53608a}
+body.noen .pic figcaption{display:none}
+.pic b{position:absolute;top:10px;left:10px;box-shadow:0 1px 3px #0005;background:var(--acc);color:#1b0b00;border-radius:999px;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+.pic small{display:block;color:#7180aa;margin-top:4px}
+.side{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center}
+.ring{position:relative;width:180px;height:180px}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.mic{position:absolute;inset:22px;border-radius:50%;border:0;background:#ffffff14;color:#fff;cursor:pointer;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font-weight:700;font-size:15px;line-height:1.2}
+.mic .big{font:700 34px/1 Outfit,sans-serif}
+.mic.go{background:var(--acc);color:#1b0b00;animation:pulse 1.2s infinite}
+.mic.rec{background:#e5383b;color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ff6b1a33}}
+@media (prefers-reduced-motion:reduce){.mic.go{animation:none}}
+.clock{position:absolute;inset:22px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font-weight:700;font-size:15px}
+.clock .big{font:700 34px/1 Outfit,sans-serif}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;opacity:.8;transition:opacity .2s}
+.steps li.on{opacity:1;border-color:var(--acc)}
+.steps li b{display:block;font-size:19px;margin:4px 0 8px}
+.steps .n{width:40px;height:40px;border-radius:50%;background:var(--blue2);color:#fff;display:grid;place-items:center;font:700 20px Outfit,sans-serif}
+.steps li.on .n{background:var(--acc);color:#1b0b00}
+.bigbtn{font-size:19px;padding:14px 24px;min-height:56px}
+.btn.rec{background:#e5383b;color:#fff}
+.btn.pulse{animation:pulse 1.2s infinite}
+.stat{margin:8px 0;font-weight:700}.stat.warn{color:var(--bad)}
+.steps textarea{margin-top:4px}
+.play{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.play audio{max-width:100%}
+#status{margin:0 0 14px}#status:empty{display:none}
+#status div{border-left:4px solid var(--bad);background:var(--card);border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:15px}
+#status div.ok{border-left-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.booth .small{color:#b9c7f2}
+.booth .btn.ghost{color:#fff}
+textarea{width:100%;font:inherit;font-size:17px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px 14px;min-height:96px;resize:vertical}
+.ans{margin-top:16px}
+.ans label{font-weight:700;display:block;margin-bottom:6px}
+.panel{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);margin-top:18px;background:var(--bg)}
+.verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.badge{border-radius:999px;padding:5px 14px;font-weight:700;color:#fff}
+.b-goed{background:#0f7a4b}.b-voldoende{background:#2f6fd6}.b-bijna{background:#b77400}.b-onvoldoende{background:#c2261b}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 20px;margin:10px 0 6px}
+.bar{font-size:15px}.bar .t{display:flex;justify-content:space-between}
+.bar .tr{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:4px}
+.bar .tr i{display:block;height:100%;background:var(--blue2);border-radius:9px}
+.err{border-top:1px solid var(--line);padding:12px 0}
+.err .pair{font-size:18px}
+.err del{color:var(--bad);text-decoration-thickness:2px}
+.err ins{color:var(--ok);text-decoration:none;font-weight:700}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;background:var(--card);border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+.en{color:var(--mut);font-size:15px;font-style:italic}
+body.noen .en{display:none}
+.box{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:10px}
+.good li{color:var(--ok)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;background:var(--card)}
+.msg.me{align-self:flex-end;background:var(--blue2);color:#fff}
+.msg .fix{margin-top:8px;font-size:15px;background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pick{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;text-align:left;cursor:pointer;color:inherit}
+.pick:hover{border-color:var(--blue2)}
+.pick h3{margin-bottom:4px}
+select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.note{border-left:4px solid var(--acc);padding:8px 12px;background:var(--card);border-radius:8px;font-size:15px;margin:14px 0}
+.hide{display:none!important}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue2);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{margin:40px 0 30px;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.booth{grid-template-columns:1fr}.side{order:-1;flex-direction:row;justify-content:flex-start}.ring{width:120px;height:120px}.clock{inset:14px;font-size:13px}.clock .big{font-size:26px}.q{font-size:19px}.steps li{grid-template-columns:32px minmax(0,1fr);padding:12px}.steps .n{width:32px;height:32px;font-size:17px}.bigbtn{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Spreken B1 oefenen</h1>
+  <p>Practice for the B1 speaking exam (Staatsexamen NT2 I and inburgering B1). Speak, get feedback, learn why.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-v="oefen" aria-selected="true">Oefenen</button>
+  <button role="tab" data-v="examen" aria-selected="false">Proefexamen</button>
+  <button role="tab" data-v="gesprek" aria-selected="false">Gesprek</button>
+  <button role="tab" data-v="resultaten" aria-selected="false">Mijn voortgang</button>
+  <button role="tab" data-v="info" aria-selected="false">Over het examen</button>
+</nav>
+<div id="status" aria-live="polite"></div>
+
+<section id="v-oefen">
+  <div class="row" style="margin-bottom:12px">
+    <select id="fPart" aria-label="Deel"><option value="0">Alle opdrachten</option><option value="1">Deel 1: korte antwoorden (20 sec)</option><option value="2">Deel 2: langere antwoorden (30 sec)</option></select>
+    <select id="fType" aria-label="Soort"><option value="">Alle soorten</option></select>
+    <button class="btn ghost" id="nextTask">Andere opdracht</button>
+  </div>
+  <div id="oefenBooth"></div>
+  <div id="oefenFb"></div>
+</section>
+
+<section id="v-examen" class="hide">
+  <div id="exStart">
+    <h2>Proefexamen</h2>
+    <p>Like the real exam: you hear and read a task, get a few seconds to think, then speak after the beep. You get feedback for all answers at the end.</p>
+    <div class="grid2">
+      <button class="pick" data-len="4"><h3>Kort examen</h3><span class="small">4 korte + 4 lange opdrachten, ongeveer 8 minuten</span></button>
+      <button class="pick" data-len="8"><h3>Volledig examen</h3><span class="small">8 korte + 8 lange opdrachten, zoals het echte examen (ongeveer 20 minuten)</span></button>
+    </div>
+  </div>
+  <div id="exRun" class="hide"><div id="exBooth"></div><div class="row" style="margin-top:12px"><button class="btn" id="exNext" disabled>Volgende opdracht</button><span class="small" id="exProg"></span></div></div>
+  <div id="exDone" class="hide"></div>
+</section>
+
+<section id="v-gesprek" class="hide">
+  <div id="gsStart">
+    <h2>Oefengesprek</h2>
+    <p>A short conversation in Dutch about a typical exam situation. The examiner asks questions, you answer, and you get a quick correction after each answer. After about six questions you get a summary.</p>
+    <div class="grid2" id="scen"></div>
+  </div>
+  <div id="gsRun" class="hide">
+    <div class="row" style="justify-content:space-between"><h2 id="gsTitle"></h2><button class="btn ghost" id="gsStop">Stoppen en samenvatting</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="ans">
+      <label for="gsIn">Jouw antwoord</label>
+      <textarea id="gsIn" placeholder="Tik op de microfoon en spreek, of typ je antwoord."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn acc" id="gsMic">🎙 Spreek</button><button class="btn" id="gsSend">Verstuur</button><span class="small" id="gsState"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-resultaten" class="hide"><div id="res"></div></section>
+
+<section id="v-info" class="hide">
+  <h2>Hoe ziet het examen eruit?</h2>
+  <p>The B1 speaking exam (Staatsexamen NT2 programma I, also used for the B1 inburgering route) is done on a computer with a headset and takes about 25 to 30 minutes.</p>
+  <div class="grid2">
+    <div class="box"><h3>Deel 1: korte opdrachten</h3><p>8 tasks. You get about 20 seconds to answer. You react to a colleague, teacher or neighbour, ask something politely, choose between two things with one reason, or say what you see on a picture.</p></div>
+    <div class="box"><h3>Deel 2: langere opdrachten</h3><p>8 tasks. About 15 seconds to prepare and 30 seconds to speak. Give advice with two reasons, tell a story from a series of pictures, explain how something works, choose with two reasons, or give your opinion with a reason and an example.</p></div>
+  </div>
+  <h3 style="margin-top:20px">Waar letten de beoordelaars op?</h3>
+  <ul>
+    <li><b>Inhoud</b>: did you do exactly what the task asked? (one reason or two? every picture?) This matters most.</li>
+    <li><b>Woordenschat</b>: the right words for the situation.</li>
+    <li><b>Grammatica</b>: verb forms, word order (inversion, verb at the end in a bijzin), de/het.</li>
+    <li><b>Samenhang</b>: linking with omdat, want, daarom, eerst, daarna, toen.</li>
+    <li>Uitspraak en tempo: this app cannot judge pronunciation, so practise speaking out loud anyway.</li>
+  </ul>
+  <div class="note">The tasks in this app are written in the style of the exam; they are not official exam questions. Official practice exams are on <a href="https://www.staatsexamensnt2.nl">staatsexamensnt2.nl</a> and <a href="https://www.inburgeren.nl">inburgeren.nl</a>.</div>
+  <h3>Spreken werkt niet?</h3>
+  <p>Speech input works in Chrome or Edge on a computer or Android, and in the Claude desktop app. On iPhone or iPad (Safari), tap the text box and use the 🎤 microphone on your keyboard, with Dutch chosen as keyboard language. Your speech is then typed into the box and the timer works the same way.</p>
+</section>
+
+<footer>
+  <label class="row"><input type="checkbox" id="optEn" checked> Show English help</label>
+  <label class="row"><input type="checkbox" id="optTime" checked> Use exam time limits</label>
+  <label class="row"><input type="checkbox" id="optRead" checked> Read the question aloud</label>
+  <label class="row">Stem / voice: <select id="optVoice"><option value="f">Vrouw (female)</option><option value="m">Man (male)</option></select></label>
+  <p id="capNote"></p>
+</footer>
+</div>
+
+<script>
+{
+const TASKS=[
+// Deel 1: kort
+{id:"k1",p:1,t:"Reageren",topic:"Werk",s:"U werkt in een supermarkt. Een nieuwe collega vraagt iets. U begint morgen om 8 uur en u draagt een blauw shirt van de winkel.",q:"Uw collega vraagt: 'Hoe laat moet ik morgen beginnen, en wat moet ik aantrekken?' Wat zegt u?",n:"Noem de tijd én de kleding."},
+{id:"k2",p:1,t:"Vragen / verzoek",topic:"School",s:"U bent ziek. U kunt morgen niet naar uw Nederlandse les. U belt uw docent.",q:"Wat zegt u tegen uw docent?",n:"Zeg dat u ziek bent en niet komt. Vraag beleefd naar het huiswerk."},
+{id:"k3",p:1,t:"Kiezen",topic:"Vrije tijd",s:"U wilt gaan sporten. U kunt kiezen: zwemmen of naar de sportschool.",q:"Wat kiest u? Geef één reden.",pics:["Option A: swimming","Option B: the gym"],n:"Kies één ding en geef één reden (bijv. met 'omdat')."},
+{id:"k4",p:1,t:"Plaatje beschrijven",topic:"Buurt",s:"Uw buurvrouw vraagt hoe ze bij het station komt. Kijk naar het plaatje.",q:"Leg uw buurvrouw uit hoe ze moet lopen.",pics:["A map: you stand at the church. Walk straight on; at the traffic lights turn left. The station is on the right, next to the supermarket."],n:"Beschrijf de hele route: rechtdoor, verkeerslichten, links, rechts naast de supermarkt."},
+{id:"k5",p:1,t:"Plaatje beschrijven",topic:"Dagelijks leven",s:"U ziet iets gebeuren op straat. Kijk naar het plaatje.",q:"Vertel: wat is er gebeurd?",pics:["A boy has fallen off his bicycle. The front tyre is flat. It is raining and he has hurt his knee."],n:"Vertel wat er gebeurd is (voltooide tijd) en noem de details."},
+{id:"k6",p:1,t:"Vragen / verzoek",topic:"Winkel",s:"U heeft een broek gekocht. Thuis ziet u dat er een gat in zit. U gaat terug naar de winkel.",q:"Wat zegt u tegen de verkoper?",n:"Leg het probleem uit en vraag beleefd om een nieuwe broek of uw geld terug."},
+{id:"k7",p:1,t:"Reageren",topic:"Vrije tijd",s:"U spreekt een vriend op maandag.",q:"Uw vriend vraagt: 'Wat heb je afgelopen weekend gedaan?' Vertel het hem.",n:"Vertel minstens twee dingen, in de verleden tijd."},
+{id:"k8",p:1,t:"Kiezen",topic:"Werk",s:"Uw collega's willen samen eten. Ze kunnen kiezen: een restaurant in de stad, of een barbecue bij u thuis.",q:"Wat vindt u beter? Geef één reden.",pics:["Option A: a restaurant in town","Option B: a barbecue at your home"],n:"Kies één optie en geef één reden."},
+{id:"k9",p:1,t:"Vragen / verzoek",topic:"Gezondheid",s:"U heeft al drie dagen hoofdpijn en koorts. U belt de huisarts.",q:"De assistent vraagt: 'Wat kan ik voor u doen?' Wat zegt u?",n:"Vertel uw klachten en hoe lang al, en vraag om een afspraak."},
+{id:"k10",p:1,t:"Plaatje beschrijven",topic:"Werk",s:"U werkt in een kantoor. Een nieuwe collega vraagt wat hij met het afval moet doen. Kijk naar de plaatjes.",q:"Vertel uw collega wat hij moet doen.",pics:["Paper and cardboard go in the blue bin.","Empty glass bottles go in the glass container outside."],n:"Gebruik beide plaatjes: papier en glas."},
+{id:"k11",p:1,t:"Reageren",topic:"Buurt",s:"Er wonen nieuwe buren naast u. De vuilnisbak moet op dinsdagavond buiten staan, want woensdagochtend komt de vuilniswagen.",q:"Uw buren vragen: 'Weet u wanneer de vuilnisbak buiten moet?' Wat zegt u?",n:"Noem de dag én de reden."},
+{id:"k12",p:1,t:"Vragen / verzoek",topic:"Reizen",s:"U zit in de trein en het is erg warm. U wilt het raam openzetten, maar de man naast u zit ervoor.",q:"Vraag het beleefd aan de man.",n:"Een beleefde vraag (bijv. 'Zou u...', 'Mag ik...', 'Vindt u het goed als...')."},
+// Deel 2: langer
+{id:"l1",p:2,t:"Advies geven",topic:"Taal leren",s:"Uw vriendin wil beter Nederlands leren spreken. Ze vraagt u om advies.",q:"Geef haar advies. Geef twee redenen.",n:"Minstens één advies en twee redenen."},
+{id:"l2",p:2,t:"Verhaal met plaatjes",topic:"Werk",s:"Kijk naar de plaatjes.",q:"Vertel wat er gebeurde. Gebruik alle plaatjes.",pics:["A woman is late. She runs to the bus stop.","The bus drives away just as she arrives.","She calls her boss on her phone.","She arrives at work by taxi, half an hour late."],n:"Alle vier plaatjes, in de goede volgorde, in de verleden tijd, met woorden als eerst, toen, daarna."},
+{id:"l3",p:2,t:"Uitleggen hoe het moet",topic:"Werk",s:"Er is een nieuwe koffiemachine op uw werk. Uw collega weet niet hoe die werkt.",q:"Leg uit hoe hij koffie moet maken. Gebruik de plaatjes.",pics:["Put a cup under the machine.","Press the coffee button.","Add milk and sugar if you like."],n:"Alle stappen in volgorde, met eerst / dan / daarna / tot slot."},
+{id:"l4",p:2,t:"Kiezen met redenen",topic:"Wonen",s:"U gaat verhuizen. U kunt kiezen: een appartement in het centrum van de stad, of een huis met tuin in een dorp.",q:"Wat kiest u? Geef twee redenen.",pics:["Option A: a flat in the city centre","Option B: a house with a garden in a village"],n:"Kies één optie en geef twee redenen."},
+{id:"l5",p:2,t:"Mening geven",topic:"Opvoeding",s:"Sommige mensen vinden dat kinderen op de basisschool nog geen mobiele telefoon moeten hebben.",q:"Wat vindt u? Geef een reden en een voorbeeld.",n:"Uw mening, één reden en één voorbeeld."},
+{id:"l6",p:2,t:"Mening geven",topic:"Verkeer",s:"In veel steden komen er minder parkeerplaatsen en meer fietspaden.",q:"Vindt u dat een goed idee? Geef een reden en een voorbeeld.",n:"Uw mening, één reden en één voorbeeld."},
+{id:"l7",p:2,t:"Advies geven",topic:"Gezondheid",s:"Een collega heeft veel stress op het werk en hij slaapt slecht.",q:"Geef hem advies. Noem twee dingen die hij kan doen en zeg waarom.",n:"Twee adviezen, elk met een reden."},
+{id:"l8",p:2,t:"Verhaal met plaatjes",topic:"Vrije tijd",s:"Kijk naar de plaatjes.",q:"Vertel wat er gebeurde. Gebruik alle plaatjes.",pics:["A family plans a picnic in the park.","They pack a basket with bread, fruit and drinks.","In the park it suddenly starts to rain hard.","They eat their picnic at home, on the living room floor."],n:"Alle vier plaatjes, in volgorde, in de verleden tijd."},
+{id:"l9",p:2,t:"Vertellen",topic:"Inburgering",s:"Een nieuwe collega vraagt naar uw eerste tijd in Nederland.",q:"Vertel over uw eerste week in Nederland. Wat deed u, en wat vond u moeilijk?",n:"Minstens twee dingen die u deed en iets wat moeilijk was, in de verleden tijd."},
+{id:"l10",p:2,t:"Kiezen met redenen",topic:"School",s:"Uw taalschool organiseert een uitje. U mag kiezen: een museum bezoeken, of een dag naar het strand.",q:"Wat kiest u? Geef twee redenen.",pics:["Option A: a museum","Option B: a day at the beach"],n:"Kies één optie en geef twee redenen."},
+{id:"l11",p:2,t:"Uitleggen hoe het moet",topic:"Bibliotheek",s:"U werkt als vrijwilliger in de bibliotheek. Een bezoeker vraagt hoe hij een boek kan lenen.",q:"Leg het uit. Gebruik de plaatjes.",pics:["Hold your library card in front of the machine.","Put the book on the scanner.","Take the receipt. The return date is on it."],n:"Alle drie stappen in volgorde."},
+{id:"l12",p:2,t:"Mening geven",topic:"Samenleving",s:"Iemand zegt: 'Iedereen in Nederland moet een paar uur per maand vrijwilligerswerk doen.'",q:"Wat vindt u daarvan? Geef een reden en een voorbeeld.",n:"Uw mening, één reden en één voorbeeld."},
+{id:"l13",p:2,t:"Probleem uitleggen",topic:"Wonen",s:"De verwarming in uw huurhuis doet het al een week niet. U belt de verhuurder.",q:"Leg het probleem uit en zeg wat u wilt dat hij doet.",n:"Het probleem, hoe lang al, en een duidelijke vraag (wanneer komt de monteur?)."},
+{id:"l14",p:2,t:"Advies geven",topic:"Energie",s:"Uw buurman vindt zijn energierekening te hoog.",q:"Geef hem twee tips om energie te besparen. Leg uit waarom.",n:"Twee tips, elk met een reden."}
+];
+const SCEN=[
+{id:"kennis",t:"Kennismaken",d:"Over uzelf: werk, familie, hobby's, waarom Nederland.",open:"Goedemorgen! Fijn dat u er bent. Kunt u iets over uzelf vertellen? Waar komt u vandaan en hoe lang woont u al in Nederland?"},
+{id:"arts",t:"Bij de huisarts",d:"Klachten uitleggen en vragen beantwoorden.",open:"Goedemiddag, ik ben dokter De Vries. Gaat u zitten. Wat kan ik voor u doen?"},
+{id:"werk",t:"Sollicitatiegesprek",d:"Een gesprek voor een baan in een supermarkt.",open:"Welkom! Leuk dat u wilt komen werken in onze supermarkt. Waarom wilt u hier graag werken?"},
+{id:"school",t:"Gesprek met de leraar",d:"Over uw kind op de basisschool.",open:"Goedemiddag, fijn dat u gekomen bent. Hoe vindt uw zoon of dochter het op school, denkt u?"},
+{id:"buurt",t:"Wonen en buurt",d:"Over uw huis, uw buren en de buurt.",open:"Hallo! Ik ben uw nieuwe buurvrouw. Hoe bevalt het hier in de buurt?"},
+{id:"vrij",t:"Vrije tijd en vakantie",d:"Over hobby's, weekend en vakantie.",open:"Wat doet u graag in uw vrije tijd?"}
+];
+const TIME={1:{prep:5,talk:20},2:{prep:15,talk:30}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let dict=null,sample=null,tts=null;
+const store={get(){try{return JSON.parse(localStorage.getItem("b1spreken.v1"))||{hist:[]}}catch(e){return{hist:[]}}},set(v){try{localStorage.setItem("b1spreken.v1",JSON.stringify(v))}catch(e){}}};
+
+/* ---------- audio ---------- */
+let ac=null;
+function beep(f=880,ms=260){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+let clipEl=null;
+function voice(){return $("#optVoice")?$("#optVoice").value:"f"}
+function playClip(id){return new Promise(res=>{stopSay();const a=new Audio("audio/"+voice()+"/"+id+".mp3");clipEl=a;a.onended=()=>res(true);a.onerror=()=>res(false);a.play().catch(()=>res(false))})}
+async function sayTask(id,text,always){if(!always&&!$("#optRead").checked)return;if(await playClip(id))return;return sayAlways(text)}
+async function say(text){if($("#optRead").checked)return sayAlways(text)}
+async function sayAlways(text){
+  if(tts){try{await tts.speak(text,{language:"nl",rate:.92});return}catch(e){}}
+  if("speechSynthesis" in window){await new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);u.lang="nl-NL";u.rate=.92;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("nl"));if(v)u.voice=v;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,20000)}catch(e){r()}})}
+}
+function stopSay(){try{if(clipEl){clipEl.pause();clipEl=null}}catch(e){}try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- web version (GitHub Pages): Chrome speech, own-voice recording, feedback via the `b1` Supabase function ---------- */
+const WEB=!(window.claude&&window.claude.use)&&window.top===window.self;
+const B1_API="https://iwevmoxaovmfofoiherd.supabase.co/functions/v1/b1";
+function b1code(){try{const m=location.hash.match(/code=([\w-]+)/);if(m){localStorage.setItem("b1code",m[1]);history.replaceState(null,"",location.pathname+location.search)}return localStorage.getItem("b1code")||""}catch(e){return""}}
+b1code();
+function webSample(){
+  const f=async(prompt)=>{const text=typeof prompt==="string"?prompt:prompt.map(m=>m.content).join("\n\n");
+    let r;try{r=await fetch(B1_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:text,code:b1code()})})}catch(e){throw{code:"offline"}}
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401)throw{code:"bad_code"};if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:j.reason||j.error||"upstream"};
+    return{text:j.text||""}};
+  return f}
+function webDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let r=null,want=false,stopRes=null;const cb={p:()=>{},f:()=>{},s:()=>{}};
+  const end=()=>{if(stopRes){const f=stopRes;stopRes=null;f()}};
+  return{onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f},
+    start(){want=true;r=new SR();r.lang="nl-NL";r.continuous=true;r.interimResults=true;
+      r.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){const t=x[0].transcript.trim();if(t)cb.f({text:t})}else interim+=x[0].transcript}cb.p({text:interim.trim()})};
+      return new Promise((res,rej)=>{let started=false;
+        r.onstart=()=>{started=true;cb.s({state:"listening"});res()};
+        r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){want=false;if(!started)rej({code:"not_granted"})}};
+        r.onend=()=>{if(want){try{r.start();return}catch(e){}}cb.s({state:"idle"});end()};
+        try{r.start()}catch(e){rej(e)}})},
+    stop(){want=false;if(!r)return Promise.resolve();return new Promise(res=>{stopRes=res;try{r.stop()}catch(e){end()}setTimeout(end,2000)})}}}
+
+/* ---------- dictation wrapper ---------- */
+let dictTarget=null,dictBase="",dictFinal="";
+function wireDict(){
+  if(!dict)return;
+  dict.onPartial(({text})=>{if(dictTarget)dictTarget.value=(dictBase+dictFinal+" "+text).trim()});
+  dict.onFinal(({text})=>{dictFinal+=" "+text;if(dictTarget)dictTarget.value=(dictBase+dictFinal).trim()});
+  dict.onState(({state})=>{document.dispatchEvent(new CustomEvent("dictstate",{detail:state}))});
+}
+function startDict(ta){ // must run straight from a click
+  if(!dict)return Promise.resolve(false);
+  dictTarget=ta;dictBase=ta.value?ta.value+" ":"";dictFinal="";
+  return dict.start().then(()=>true).catch(e=>{if(e&&e.code==="not_granted"||e==="not_granted"){dict=null;capNote()}return false});
+}
+async function stopDict(){if(dict){try{await dict.stop()}catch(e){}}}
+
+/* ---------- booth (one task) ---------- */
+/* ---------- voice recording for playback (best effort) ---------- */
+function startRec(){
+  const r={url:null,fail:null,stop:()=>Promise.resolve()};
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){r.fail="unsupported";return r}
+  let mr=null,stream=null,chunks=[];
+  const ready=navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{stream=s;mr=new MediaRecorder(s);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start()}).catch(e=>{r.fail="blocked"});
+  r.stop=()=>ready.then(()=>new Promise(res=>{if(!mr){res();return}mr.onstop=()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(e){}if(chunks.length)r.url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));else r.fail="empty";res()};try{mr.stop()}catch(e){res()}}));
+  return r;
+}
+
+/* ---------- booth (one task) ---------- */
+function Booth(el,task,{onAnswer,exam}){
+  const T=TIME[task.p];let timer=null,phase="idle",left=0,total=1,useLimit=$("#optTime").checked,rec=null,heard=false;
+  el.innerHTML=`<div class="booth">
+   <div>
+    <div class="meta"><span class="chip">Deel ${task.p}</span><span class="chip">${esc(task.t)}</span><span class="chip">${esc(task.topic)}</span></div>
+    <p class="sit">${esc(task.s)}</p>
+    <p class="q">${esc(task.q)}</p>
+    ${task.pics?`<div class="pics">${task.pics.map((p,i)=>`<figure class="pic"><b>${task.t.startsWith("Kiezen")?"AB"[i]:i+1}</b><img src="pics/${task.id}-${i+1}.svg" alt="${esc(p)}"><figcaption>${esc(p)}</figcaption></figure>`).join("")}</div>`:""}
+    ${exam?"":`<p class="need">Een goed antwoord: ${esc(task.n)}</p>`}
+   </div>
+   <div class="side"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#ffffff22"/><circle data-a="arc" cx="50" cy="50" r="45" stroke="#ff6b1a" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0"/></svg>
+     <div class="clock"><span class="big" data-a="big">${useLimit?T.talk+"s":"–"}</span><span data-a="cl">${useLimit?"spreektijd":"geen tijdslimiet"}</span></div></div></div>
+  </div>
+  <ol class="steps">
+   <li data-s="1"><span class="n">1</span><div><b>Luister naar de vraag</b><div class="row"><button class="btn ghost" data-a="listen">🔊 Luister</button><button class="btn ghost" data-a="vsw" title="Andere stem">${voice()==="m"?"♂ Man":"♀ Vrouw"}</button></div></div></li>
+   <li data-s="2"><span class="n">2</span><div><b>Neem je antwoord op</b><div class="row"><button class="btn acc bigbtn" data-a="mic">● Opnemen</button></div><p class="stat" data-a="st">${dict?"Druk op Opnemen en praat. Druk op Stop als je klaar bent.":"Druk op Opnemen. Tik daarna op de 🎤 van je toetsenbord en spreek, of typ."}</p>
+     <label class="small" for="ta-${task.id}">Wat de app hoorde (je mag het verbeteren):</label><textarea id="ta-${task.id}" placeholder="Hier komen jouw woorden."></textarea>
+     </div></li>
+   <li data-s="3"><span class="n">3</span><div><b>${WEB?"Luister terug en bekijk je resultaat":"Bekijk je resultaat"}</b><div data-a="play" class="play"><span class="small">${WEB?"Na het opnemen kun je hier jezelf terugluisteren.":"Na het opnemen kun je hier je antwoord laten voorlezen."}</span></div><div class="row" style="margin-top:10px"><button class="btn bigbtn" data-a="done" disabled>✓ Bekijk resultaat</button></div><p class="stat" data-a="st3"></p></div></li>
+  </ol>`;
+  const $$=s=>el.querySelector(`[data-a=${s}]`);
+  const ta=el.querySelector("textarea"),mic=$$("mic"),big=$$("big"),cl=$$("cl"),arc=$$("arc"),st=$$("st"),done=$$("done"),st3=$$("st3"),play=$$("play");
+  const step=n=>el.querySelectorAll(".steps li").forEach(li=>li.classList.toggle("on",+li.dataset.s===n));step(1);
+  const draw=()=>{arc.setAttribute("stroke-dashoffset",String(283*(1-left/total)));if(useLimit)big.textContent=Math.ceil(left)+"s"};
+  const clear=()=>{clearInterval(timer);timer=null};
+  const tick=(secs,end)=>{clear();total=secs;left=secs;draw();const t0=Date.now();timer=setInterval(()=>{left=Math.max(0,secs-(Date.now()-t0)/1000);draw();if(left<=0){clear();end()}},100)};
+  const upd=()=>{done.disabled=!ta.value.trim()||phase==="sent";if(ta.value.trim()&&phase!=="talk")step(3)};
+  ta.addEventListener("input",()=>{if(ta.value.trim())heard=true;upd()});
+  function prep(){if(phase!=="reading")return;phase="prep";step(2);
+    if(!useLimit||!exam){cl.textContent="klaar?";return}
+    cl.textContent="denk na";st.textContent=`Je hebt ${T.prep} seconden om na te denken. Druk dan op Opnemen.`;tick(T.prep,()=>{if(phase==="prep"){beep(988);cl.textContent="nu spreken";mic.classList.add("pulse");st.textContent="Piep! Druk nu op Opnemen."}})}
+  function talk(){clear();stopSay();phase="talk";step(2);heard=false;mic.classList.remove("pulse");mic.textContent="■ Stop";mic.classList.add("rec");
+    const p=startDict(ta); // straight from the click
+    rec=WEB?startRec():null; // inside Claude the page frame has no microphone access
+    st.textContent=dict?"Ik luister… praat nu.":"De app kan hier zelf niet luisteren. Tik in het vak hieronder, druk op de 🎤 van je toetsenbord en spreek. Druk daarna op Stop.";
+    p.then(ok=>{if(!ok&&phase==="talk"){st.textContent=dict===null?"Spreken via de app werkt hier niet. Tik in het tekstvak en gebruik de 🎤 op je toetsenbord, of typ.":"De microfoon startte niet. Sta de microfoon toe, of gebruik de 🎤 op je toetsenbord.";ta.focus()}});
+    if(!dict)ta.focus();
+    beep(988,180);cl.textContent=useLimit?"spreektijd":"ik luister";
+    if(useLimit)tick(T.talk,finish);else{total=1;left=1;draw()}}
+  async function finish(){if(phase!=="talk")return;clear();phase="end";beep(660,350);mic.classList.remove("rec");mic.textContent="↺ Opnieuw opnemen";cl.textContent="klaar";
+    st.textContent="Even wachten…";await stopDict();await (rec?rec.stop():0);
+    if(rec&&rec.url){play.innerHTML=`<audio controls src="${rec.url}"></audio>`}
+    else{play.innerHTML=ta.value.trim()?`<span class="small">Hoor hoe jouw antwoord klinkt: </span><button class="btn ghost" data-say-ta="1">🔊 Lees mijn antwoord voor</button>`:""}
+    if(ta.value.trim()){st.textContent=rec&&rec.url?"Opgenomen! Luister terug in stap 3.":"Klaar! Bekijk je resultaat in stap 3.";step(3);st3.textContent=exam?"Druk op Bekijk resultaat om je antwoord op te slaan. Je ziet alle resultaten aan het einde.":""}
+    else{st.textContent=dict?"Ik heb geen woorden gehoord. Druk op ‘Opnieuw opnemen’ en praat wat harder, of typ je antwoord in het vak.":"Er staat nog niets in het vak. Op dit apparaat kan de app zelf niet luisteren: tik in het vak, druk op de 🎤 van je toetsenbord en spreek, of typ. (English: tap the box, use your keyboard's microphone, then press Stop.)";st.classList.add("warn")}
+    upd()}
+  play.addEventListener("click",e=>{if(e.target.closest("[data-say-ta]")){stopSay();sayAlways(ta.value)}});
+  function submit(){if(!ta.value.trim()){st3.textContent="Er is nog geen antwoord. Neem eerst op (stap 2).";return}clear();phase="sent";done.disabled=true;mic.disabled=true;st3.textContent="";onAnswer(ta.value.trim())}
+  mic.addEventListener("click",()=>{
+    if(phase==="talk")return finish();
+    if(phase==="sent")return;
+    if(phase==="end"){ta.value="";play.innerHTML="";st.classList.remove("warn")}
+    talk();
+  });
+  done.addEventListener("click",async()=>{if(phase==="talk"){await finish()}submit()});
+  $$("vsw").addEventListener("click",function(){const v=voice()==="m"?"f":"m";$("#optVoice").value=v;const st0=store.get();st0.opt=st0.opt||{};st0.opt.optVoice=v;store.set(st0);this.textContent=v==="m"?"♂ Man":"♀ Vrouw";stopSay();sayTask(task.id,task.s+" "+task.q,true)});
+  $$("listen").addEventListener("click",()=>{stopSay();phase=phase==="idle"?"reading":phase;sayTask(task.id,task.s+" "+task.q,true).then(prep)});
+  async function start(){phase="reading";await sayTask(task.id,task.s+" "+task.q);prep()}
+  if(exam)setTimeout(()=>start(),300);
+  return{start,stop(){clear();stopSay();if(phase==="talk"){stopDict();rec&&rec.stop()}}};
+}
+
+
+/* ---------- feedback via Claude ---------- */
+function fbPrompt(task,ans){return `Je bent een ervaren, vriendelijke beoordelaar van het examen Spreken op niveau B1 (Staatsexamen NT2 programma I / inburgeringsexamen B1). Beoordeel het antwoord van een kandidaat.
+
+OPDRACHT (deel ${task.p}: ${task.p===1?"kort antwoord, ongeveer 20 seconden":"langer antwoord, ongeveer 30 seconden"}; soort: ${task.t})
+Situatie: ${task.s}
+Vraag: ${task.q}
+${task.pics?"Plaatjes (de kandidaat ziet tekeningen; hier beschreven in het Engels): "+task.pics.map((p,i)=>(i+1)+". "+p).join(" "):""}
+Wat een volledig antwoord moet bevatten: ${task.n}
+
+ANTWOORD VAN DE KANDIDAAT (automatisch uitgeschreven met spraakherkenning; negeer hoofdletters en leestekens; een woord dat duidelijk verkeerd herkend is maar goed klinkt, is geen fout):
+"""${ans}"""
+
+Regels:
+- Beoordeel op B1-niveau: een B1-spreker mag kleine fouten maken als de boodschap duidelijk is. Wees eerlijk, niet te streng.
+- Het belangrijkste is of de kandidaat precies deed wat de opdracht vroeg (alle plaatjes? één of twee redenen? een voorbeeld? beleefd genoeg? passend bij de situatie?).
+- Noem echte fouten in grammatica (persoonsvorm, tijd, voltooid deelwoord, inversie na een tijdsbepaling of 'daarom', werkwoord achteraan in een bijzin met omdat/als/dat, de/het, meervoud, scheidbare werkwoorden), woordkeuze en ontbrekende inhoud. Maximaal 6 punten, belangrijkste eerst. Geen fouten verzinnen.
+- "uitleg" in heel eenvoudig Nederlands (A2), kort, met de regel. "english" is dezelfde uitleg kort in het Engels.
+- "verbeterd": het antwoord van de kandidaat met zo min mogelijk veranderingen correct gemaakt.
+- "model": een natuurlijk B1-voorbeeldantwoord van gepaste lengte (${task.p===1?"1 tot 3 zinnen":"4 tot 6 zinnen"}), met verbindingswoorden.
+- Scores 0 tot 4 (0 = niet, 2 = voldoende voor B1, 4 = heel goed). "samenhang" gaat over verbindingswoorden en logische volgorde.
+- "oordeel": "goed", "voldoende", "bijna" of "onvoldoende".
+
+Geef alleen JSON in dit formaat:
+{"oordeel":"...","taak":"ja|deels|nee","taakUitleg":"...","taakEnglish":"...","scores":{"inhoud":0,"woordenschat":0,"grammatica":0,"samenhang":0},"fouten":[{"fout":"letterlijk stuk uit het antwoord, of '—' als iets ontbreekt","goed":"correcte versie","soort":"grammatica|woordvolgorde|werkwoord|de/het|woordkeuze|inhoud|beleefdheid","uitleg":"...","english":"..."}],"goed":["wat al goed was, kort"],"verbeterd":"...","model":"...","tip":"één concrete tip in eenvoudig Nederlands","tipEnglish":"..."}`}
+function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}
+async function askJSON(prompt){
+  if(!sample)throw{code:"unavailable"};
+  if(sample.json){try{return await sample.json(prompt,{modelTier:"default"})}catch(e){if(e&&(e.code==="not_granted"||e.code==="rate_limited"))throw e}}
+  const r=await sample(prompt,{modelTier:"default"});return parseJSON(r.text);
+}
+async function getFeedback(task,ans){
+  if(!ans)return{empty:true};
+  try{const f=await askJSON(fbPrompt(task,ans));f.fouten=Array.isArray(f.fouten)?f.fouten:[];f.goed=Array.isArray(f.goed)?f.goed:[];f.scores=f.scores||{};return f}
+  catch(e){return{error:e&&e.code==="rate_limited"?"Even te veel vragen tegelijk. Wacht een minuut en probeer opnieuw.":e&&e.code==="not_granted"?"Feedback van Claude is uitgezet. Zet het aan om feedback te krijgen.":e&&e.code==="bad_code"?"De code voor feedback klopt niet. Open de link met de code opnieuw.":e&&e.code==="offline"?"Geen internet. Probeer het opnieuw.":e&&e.code==="credit"?"Het tegoed voor feedback is op. Vraag Jeroen om het aan te vullen.":e&&e.code==="unavailable"?"Feedback werkt alleen als deze pagina in Claude geopend is (claude.ai of de Claude-app), ingelogd op het account dat de pagina maakte.":"Er ging iets mis met de feedback ("+esc(e&&(e.code||e.message)||"onbekend")+"). Probeer het opnieuw."}}
+}
+const LBL={inhoud:"Inhoud (de opdracht)",woordenschat:"Woordenschat",grammatica:"Grammatica",samenhang:"Samenhang"};
+function renderFb(task,ans,f){
+  if(f.empty)return`<div class="panel"><h3>Geen antwoord gehoord</h3><p>No answer was recorded. Try again and speak after the beep.</p></div>`;
+  if(f.error)return`<div class="panel"><h3>Geen feedback</h3><p>${esc(f.error)}</p></div>`;
+  const o=["goed","voldoende","bijna","onvoldoende"].includes(f.oordeel)?f.oordeel:"voldoende";
+  const tk={ja:"Opdracht helemaal uitgevoerd",deels:"Opdracht deels uitgevoerd",nee:"Opdracht niet uitgevoerd"}[f.taak]||"";
+  return`<div class="panel">
+   <div class="verdict"><span class="badge b-${o}">${esc(o[0].toUpperCase()+o.slice(1))}</span><b>${esc(tk)}</b></div>
+   <p>${esc(f.taakUitleg)}<br><span class="en">${esc(f.taakEnglish)}</span></p>
+   <div class="bars">${Object.keys(LBL).map(k=>{const v=Math.max(0,Math.min(4,+f.scores[k]||0));return`<div class="bar"><div class="t"><span>${LBL[k]}</span><b>${v}/4</b></div><div class="tr"><i style="width:${v*25}%"></i></div></div>`}).join("")}</div>
+   <div class="box"><b>Jouw antwoord</b><p style="margin:4px 0 0">${esc(ans)}</p></div>
+   <h3 style="margin-top:18px">${f.fouten.length?"Wat kan beter, en waarom":"Geen fouten gevonden. Goed gedaan!"}</h3>
+   ${f.fouten.map(e=>`<div class="err"><div class="pair">${e.fout&&e.fout!=="—"?`<del>${esc(e.fout)}</del> → `:"<span class=small>Ontbreekt:</span> "}<ins>${esc(e.goed)}</ins><span class="tag">${esc(e.soort)}</span></div><div>${esc(e.uitleg)}</div><div class="en">${esc(e.english)}</div></div>`).join("")}
+   ${f.goed.length?`<h3 style="margin-top:14px">Dit ging goed</h3><ul class="good">${f.goed.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}
+   ${f.verbeterd?`<div class="box"><b>Jouw antwoord, verbeterd</b><p style="margin:4px 0 0">${esc(f.verbeterd)}</p></div>`:""}
+   ${f.model?`<div class="box"><div class="row" style="justify-content:space-between"><b>Zo kun je het ook zeggen (B1)</b><button class="btn ghost" data-say="${esc(f.model)}">🔊 Luister</button></div><p style="margin:4px 0 0">${esc(f.model)}</p></div>`:""}
+   ${f.tip?`<div class="note"><b>Tip:</b> ${esc(f.tip)}<br><span class="en">${esc(f.tipEnglish)}</span></div>`:""}
+  </div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){stopSay();sayAlways(b.dataset.say)}});
+function saveResult(task,f){if(!f||f.empty||f.error)return;const s=store.get();const sc=f.scores||{};
+  s.hist.unshift({d:Date.now(),id:task.id,q:task.q,t:task.t,o:f.oordeel,sc:{i:+sc.inhoud||0,w:+sc.woordenschat||0,g:+sc.grammatica||0,s:+sc.samenhang||0},err:f.fouten.map(e=>e.soort).slice(0,6)});
+  s.hist=s.hist.slice(0,200);store.set(s)}
+
+/* ---------- Oefenen ---------- */
+const types=[...new Set(TASKS.map(t=>t.t))];$("#fType").innerHTML+=types.map(t=>`<option>${esc(t)}</option>`).join("");
+let cur=null,curB=null,lastId=null;
+function pickTask(){const p=+$("#fPart").value,ty=$("#fType").value;let pool=TASKS.filter(t=>(!p||t.p===p)&&(!ty||t.t===ty));if(!pool.length)pool=TASKS;
+  const c=pool.filter(t=>t.id!==lastId);const t=(c.length?c:pool)[Math.floor(Math.random()*(c.length?c:pool).length)];lastId=t.id;return t}
+function loadOefen(t){curB&&curB.stop();cur=t||pickTask();$("#oefenFb").innerHTML="";
+  curB=Booth($("#oefenBooth"),cur,{onAnswer:async ans=>{const task=cur;$("#oefenFb").innerHTML=`<div class="panel"><span class="spin"></span>Ik luister naar je antwoord en schrijf feedback…</div>`;
+    $("#oefenFb").scrollIntoView({behavior:"smooth",block:"start"});const f=await getFeedback(task,ans);if(task!==cur)return;saveResult(task,f);
+    $("#oefenFb").innerHTML=renderFb(task,ans,f)+`<div class="row" style="margin-top:12px"><button class="btn" id="again">Deze opdracht opnieuw</button><button class="btn ghost" id="nxt2">Volgende opdracht</button></div>`;
+    $("#again").onclick=()=>{loadOefen(task);window.scrollTo({top:0,behavior:"smooth"})};$("#nxt2").onclick=()=>{loadOefen();window.scrollTo({top:0,behavior:"smooth"})}}})}
+$("#nextTask").onclick=()=>loadOefen();$("#fPart").onchange=()=>loadOefen();$("#fType").onchange=()=>loadOefen();
+
+/* ---------- Proefexamen ---------- */
+let ex=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+document.querySelectorAll("[data-len]").forEach(b=>b.onclick=()=>{const n=+b.dataset.len;
+  ex={list:[...shuffle(TASKS.filter(t=>t.p===1)).slice(0,n),...shuffle(TASKS.filter(t=>t.p===2)).slice(0,n)],i:0,ans:[],fb:[],q:Promise.resolve()};
+  $("#exStart").classList.add("hide");$("#exDone").classList.add("hide");$("#exRun").classList.remove("hide");runEx()});
+let exB=null;
+function runEx(){const t=ex.list[ex.i];$("#exNext").disabled=true;$("#exProg").textContent=`Opdracht ${ex.i+1} van ${ex.list.length}`;
+  exB=Booth($("#exBooth"),t,{exam:true,onAnswer:ans=>{const i=ex.i,e=ex;e.ans[i]=ans;e.q=e.q.then(()=>getFeedback(t,ans)).then(f=>{e.fb[i]=f;saveResult(t,f)});
+    $("#exNext").disabled=false;$("#exNext").textContent=ex.i+1<ex.list.length?"Volgende opdracht":"Examen afronden"}})}
+$("#exNext").onclick=async()=>{if(ex.i+1<ex.list.length){ex.i++;runEx();return}
+  $("#exRun").classList.add("hide");const d=$("#exDone");d.classList.remove("hide");d.innerHTML=`<div class="panel"><span class="spin"></span>Je antwoorden worden beoordeeld… dit kan een minuut duren.</div>`;
+  await ex.q;const fs=ex.fb,ok=fs.filter(f=>f&&["goed","voldoende"].includes(f.oordeel)).length,rated=fs.filter(f=>f&&f.oordeel).length;
+  const avg=k=>{const v=fs.filter(f=>f&&f.scores).map(f=>+f.scores[k]||0);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):"–"};
+  d.innerHTML=`<h2>Resultaat proefexamen</h2><p>${rated?`<b>${ok} van ${ex.list.length}</b> antwoorden zijn voldoende of goed. `:""}As a rough guide: in the real exam you need most tasks to be at least "voldoende", and doing exactly what the task asks counts most.</p>
+   <div class="bars">${Object.keys(LBL).map(k=>`<div class="bar"><div class="t"><span>${LBL[k]}</span><b>${avg(k)}/4</b></div><div class="tr"><i style="width:${(parseFloat(avg(k))||0)*25}%"></i></div></div>`).join("")}</div>
+   ${ex.list.map((t,i)=>`<details class="panel"><summary><b>${i+1}. ${esc(t.q)}</b> <span class="small">${esc(fs[i]?.oordeel||"")}</span></summary>${renderFb(t,ex.ans[i]||"",fs[i]||{empty:true})}</details>`).join("")}
+   <div class="row" style="margin-top:14px"><button class="btn" id="exAgain">Nieuw proefexamen</button></div>`;
+  $("#exAgain").onclick=()=>{d.classList.add("hide");$("#exStart").classList.remove("hide")}};
+
+/* ---------- Gesprek ---------- */
+let gs=null;
+$("#scen").innerHTML=SCEN.map(s=>`<button class="pick" data-s="${s.id}"><h3>${esc(s.t)}</h3><span class="small">${esc(s.d)}</span></button>`).join("");
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=SCEN.find(x=>x.id===b.dataset.s);gs={s,turns:[{who:"ex",text:s.open}],n:0,fixes:[]};
+  $("#gsStart").classList.add("hide");$("#gsRun").classList.remove("hide");$("#gsTitle").textContent=s.t;drawChat();sayTask("g-"+s.id,s.open)});
+function drawChat(){$("#chat").innerHTML=gs.turns.map(m=>`<div class="msg ${m.who==="me"?"me":""}">${m.who==="ex"?`<button class="btn ghost" style="float:right;min-height:32px;padding:2px 10px;margin-left:8px" data-say="${esc(m.text)}">🔊</button>`:""}${esc(m.text)}${m.fix?`<div class="fix"><del>${esc(m.fix.fout)}</del> → <ins>${esc(m.fix.goed)}</ins><br>${esc(m.fix.uitleg)}<div class="en">${esc(m.fix.english)}</div></div>`:""}${m.okay?`<div class="fix">✓ ${esc(m.okay)}</div>`:""}</div>`).join("")}
+const transcript=()=>gs.turns.map(m=>(m.who==="ex"?"EXAMINATOR: ":"KANDIDAAT: ")+m.text).join("\n");
+let gsRec=false;
+$("#gsMic").onclick=()=>{if(!dict){$("#gsIn").focus();$("#gsState").textContent="Use the microphone on your keyboard, or type.";return}
+  if(gsRec){stopDict();return}stopSay();startDict($("#gsIn")).then(ok=>{if(!ok)$("#gsIn").focus()})};
+document.addEventListener("dictstate",e=>{gsRec=e.detail==="listening"&&dictTarget===$("#gsIn");$("#gsMic").textContent=gsRec?"■ Stop":"🎙 Spreek"});
+$("#gsSend").onclick=async()=>{const t=$("#gsIn").value.trim();if(!t||!gs)return;if(gsRec)await stopDict();
+  const me={who:"me",text:t};gs.turns.push(me);gs.n++;$("#gsIn").value="";drawChat();$("#gsState").innerHTML=`<span class="spin"></span>De examinator denkt na…`;$("#gsSend").disabled=true;
+  const last=gs.n>=6;
+  try{const r=await askJSON(`Je bent een vriendelijke examinator die een kandidaat helpt oefenen voor het examen Spreken B1 (inburgering / Staatsexamen NT2). Situatie: "${gs.s.t}: ${gs.s.d}". Speel je rol in deze situatie, spreek eenvoudig B1-Nederlands, korte zinnen (max 2 zinnen), stel steeds één open vraag die de kandidaat laat vertellen, uitleggen, een reden geven of een mening geven, zoals in het examen.
+
+Gesprek tot nu toe:
+${transcript()}
+
+Beoordeel alleen de laatste zin(nen) van de KANDIDAAT (uitgeschreven door spraakherkenning: negeer hoofdletters en leestekens). Kies de belangrijkste echte fout (grammatica, woordvolgorde, werkwoord, de/het, woordkeuze) of zeg dat het antwoord te kort/niet passend was. Als er geen echte fout is, is "correctie" null en geef je in "compliment" een kort compliment.
+${last?"Dit is de laatste beurt: reageer kort en sluit het gesprek vriendelijk af, zonder nieuwe vraag.":""}
+Geef alleen JSON: {"correctie":{"fout":"letterlijk stuk","goed":"verbeterd","uitleg":"heel eenvoudig Nederlands","english":"short English"} of null,"compliment":"... of leeg","reactie":"jouw volgende zin(nen) als examinator"}`);
+   if(r.correctie&&r.correctie.goed){me.fix=r.correctie;gs.fixes.push(r.correctie)}else if(r.compliment)me.okay=r.compliment;
+   gs.turns.push({who:"ex",text:String(r.reactie||"Dank u wel.")});drawChat();$("#gsState").textContent="";say(String(r.reactie||""));if(last)summary()}
+  catch(e){$("#gsState").textContent=e&&e.code==="unavailable"?"The conversation works only when this page is opened in Claude.":"Er ging iets mis. Probeer opnieuw.";gs.turns.pop();gs.n--;$("#gsIn").value=t;drawChat()}
+  $("#gsSend").disabled=false};
+$("#gsStop").onclick=()=>{if(gs&&gs.n)summary();else{$("#gsRun").classList.add("hide");$("#gsStart").classList.remove("hide")}};
+async function summary(){const c=$("#chat");const p=document.createElement("div");p.className="panel";p.innerHTML=`<span class="spin"></span>Samenvatting maken…`;c.after(p);
+  try{const r=await askJSON(`Je bent een examinator Spreken B1. Hier is een oefengesprek:\n${transcript()}\n\nGeef de kandidaat een korte, eerlijke samenvatting op B1-niveau. Alleen JSON: {"oordeel":"goed|voldoende|bijna|onvoldoende","sterk":["2-3 punten in eenvoudig Nederlands"],"oefenen":[{"punt":"wat oefenen, eenvoudig Nederlands","english":"short English","voorbeeld":"een goede voorbeeldzin"}],"tip":"één tip","tipEnglish":"..."}`);
+   const o=["goed","voldoende","bijna","onvoldoende"].includes(r.oordeel)?r.oordeel:"voldoende";
+   p.innerHTML=`<div class="verdict"><h3>Samenvatting</h3><span class="badge b-${o}">${esc(o)}</span></div>
+    <b>Dit ging goed</b><ul class="good">${(r.sterk||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+    <b>Dit kun je oefenen</b>${(r.oefenen||[]).map(x=>`<div class="err"><div>${esc(x.punt)}</div><div class="en">${esc(x.english)}</div><div><ins>${esc(x.voorbeeld)}</ins></div></div>`).join("")}
+    ${r.tip?`<div class="note"><b>Tip:</b> ${esc(r.tip)}<br><span class="en">${esc(r.tipEnglish)}</span></div>`:""}
+    <button class="btn" id="gsNew">Nieuw gesprek</button>`;
+   const s=store.get();s.hist.unshift({d:Date.now(),id:"g-"+gs.s.id,q:"Gesprek: "+gs.s.t,t:"Gesprek",o,sc:null,err:gs.fixes.map(()=>"gesprek")});store.set(s);
+   $("#gsNew").onclick=()=>{p.remove();gs=null;$("#chat").innerHTML="";$("#gsRun").classList.add("hide");$("#gsStart").classList.remove("hide")}}
+  catch(e){p.textContent="Samenvatting lukte niet. Probeer het later opnieuw."}}
+
+/* ---------- Voortgang ---------- */
+function drawRes(){const h=store.get().hist;if(!h.length){$("#res").innerHTML=`<h2>Mijn voortgang</h2><p>Nog geen resultaten. Do a task under Oefenen, and your scores appear here. They are saved in this browser only.</p>`;return}
+  const sc=h.filter(x=>x.sc),avg=k=>sc.length?(sc.reduce((a,x)=>a+x.sc[k],0)/sc.length):0;
+  const cnt={};h.forEach(x=>(x.err||[]).forEach(e=>{if(e&&e!=="gesprek")cnt[e]=(cnt[e]||0)+1}));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);const mx=top.length?top[0][1]:1;
+  $("#res").innerHTML=`<h2>Mijn voortgang</h2><p class="small">${h.length} oefeningen, saved in this browser.</p>
+   <h3 style="margin-top:14px">Gemiddelde scores</h3><div class="bars">${[["i","Inhoud"],["w","Woordenschat"],["g","Grammatica"],["s","Samenhang"]].map(([k,l])=>`<div class="bar"><div class="t"><span>${l}</span><b>${avg(k).toFixed(1)}/4</b></div><div class="tr"><i style="width:${avg(k)*25}%"></i></div></div>`).join("")}</div>
+   ${top.length?`<h3 style="margin-top:18px">Meest gemaakte soorten fouten</h3><div class="bars">${top.map(([k,v])=>`<div class="bar"><div class="t"><span>${esc(k)}</span><b>${v}</b></div><div class="tr"><i style="width:${v/mx*100}%;background:var(--acc)"></i></div></div>`).join("")}</div>`:""}
+   <h3 style="margin-top:18px">Laatste oefeningen</h3><div class="list">${h.slice(0,30).map(x=>`<div class="item"><span>${esc(x.q)}</span><span style="white-space:nowrap"><b>${esc(x.o||"")}</b> · ${new Date(x.d).toLocaleDateString("nl-NL")}</span></div>`).join("")}</div>
+   <button class="btn ghost" id="wipe" style="margin-top:14px">Wis voortgang</button>`;
+  $("#wipe").onclick=function(){if(this.dataset.c){store.set({hist:[]});drawRes()}else{this.dataset.c=1;this.textContent="Zeker weten? Tik nog een keer"}}}
+
+/* ---------- tabs & settings ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("section[id^=v-]").forEach(s=>s.classList.toggle("hide",s.id!=="v-"+b.dataset.v));stopSay();if(b.dataset.v==="resultaten")drawRes()});
+const opt=store.get().opt||{};if(opt.optVoice)$("#optVoice").value=opt.optVoice;$("#optVoice").onchange=()=>{const s=store.get();s.opt=s.opt||{};s.opt.optVoice=$("#optVoice").value;store.set(s);stopSay();playClip(cur?cur.id:"k1")};
+["optEn","optTime","optRead"].forEach(k=>{if(k in opt)$("#"+k).checked=opt[k];$("#"+k).onchange=()=>{const s=store.get();s.opt=s.opt||{};s.opt[k]=$("#"+k).checked;store.set(s);document.body.classList.toggle("noen",!$("#optEn").checked);if(k==="optTime"&&cur)loadOefen(cur)}});
+document.body.classList.toggle("noen",!$("#optEn").checked);
+let capReady=false;
+function capNote(){const n=[];
+  if(WEB&&capReady){if(!dict)n.push("<b>Spreken werkt het best in Google Chrome.</b> In deze browser kan de app niet luisteren: gebruik de 🎤 op je toetsenbord, of typ.");
+    if(!b1code())n.push("<b>Feedback staat nog uit.</b> Open de link met de code die je kreeg. <span class=en>Open the link with the code you were sent.</span>");
+    $("#status").innerHTML=n.map(x=>`<div>${x}</div>`).join("");$("#capNote").textContent="";return}
+  if(capReady&&!dict)n.push("<b>De app kan hier niet zelf luisteren.</b> Gebruik bij elke opdracht de 🎤 op je toetsenbord (kies Nederlands), of typ. <span class=en>Speaking straight into the app only works in Chrome or Edge on a computer, or in the Claude desktop app, while signed in to the Claude account that made this page. On a phone, use the keyboard's microphone button.</span>");
+  if(capReady&&!sample)n.push("<b>Feedback werkt hier niet.</b> Open deze pagina in Claude (claude.ai of de Claude-app), ingelogd op het account dat deze pagina heeft gemaakt. <span class=en>Feedback comes from Claude, so the page must be opened inside Claude.</span>");
+  $("#status").innerHTML=n.map(x=>`<div>${x}</div>`).join("");
+  $("#capNote").textContent=""}
+setTimeout(()=>{capReady=true;capNote()},11000);
+loadOefen();capNote();
+let tries=0;
+(function hook(){
+  if(WEB){dict=webDict();if(dict)wireDict();sample=webSample();capReady=true;capNote();if(cur)loadOefen(cur);return}
+  if(!(window.claude&&claude.use)){if(++tries<40)setTimeout(hook,250);else{capReady=true;capNote()}return}
+  claude.use("dictation").then(d=>{dict=d;if(d){wireDict();document.querySelectorAll(".booth textarea").forEach(t=>t.placeholder="Tik op de cirkel en spreek. Je woorden verschijnen hier.")}capNote()}).catch(()=>{});
+  Promise.all([claude.use("sample").then(s=>{sample=s}).catch(()=>{}),claude.use("dictation").catch(()=>{})]).then(()=>{capReady=true;capNote()});
+  claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
