@@ -15,6 +15,7 @@ Context for Claude working in this repo. Read it before changing anything.
 - Root is a built Vue site (`index.html`, `about.html`, `static/…`). Don't touch it unless asked.
 - `coffee/` is **drawdown**, the coffee app → **https://justjeronimo.github.io/coffee/**.
 - `_config.yml` keeps this file out of the published site.
+- `b1/` is **Spreken B1 oefenen**, a Dutch B1 speaking-exam trainer (copy of the Claude artifact https://claude.ai/artifact/NVMTD8LAyU51Ya4XouEypL) → **https://justjeronimo.github.io/b1/**. Off Claude it uses Chrome's SpeechRecognition (nl-NL) + MediaRecorder for own-voice playback, and gets feedback from the Supabase `b1` function (see `b1/backend/README.md`). Audio clips in `b1/audio/`, drawings in `b1/pics/`.
 
 ## drawdown: the app
 
