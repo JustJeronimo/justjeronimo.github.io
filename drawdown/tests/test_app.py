@@ -189,6 +189,32 @@ with sync_playwright() as p:
     check('an old plan from another grinder is not shown as 4 clicks', pg.evaluate("curPlan().grind") == '18', pg.evaluate("curPlan().grind"))
     pg.evaluate("(() => { const o = setupById('setup_a'); save({ ...o, grinderId:'fellow-ode-2', grinder:'Fellow Ode Gen 2' }); save({ ...S.prefs, plan:null }); })()"); pg.wait_for_timeout(300)
 
+    # 2e. grinder picker: favourites start as your setups' grinders, search, star, switch; saved setups stay intact
+    pg.evaluate("ACT.editSetup('setup_a')"); pg.wait_for_timeout(700)
+    check('picker: current grinder shown', 'Fellow Ode Gen 2' in pg.inner_text('#g-cur') and pg.evaluate("document.getElementById('s-grinder').value") == 'fellow-ode-2')
+    check('picker: favourites default to saved setups', pg.locator('#g-chips .gchip').count() == 1 and pg.locator('#g-chips .gchip[aria-pressed=true]').count() == 1)
+    pg.fill('#g-q', 'c40'); pg.wait_for_timeout(200)
+    check('picker: search by nickname', 'Comandante C40' in pg.inner_text('#g-res'), pg.inner_text('#g-res')[:120])
+    pg.fill('#g-q', 'timemore c2'); pg.wait_for_timeout(200)
+    check('picker: best match first', pg.evaluate("document.querySelector('#g-res [data-gpick]').dataset.gpick") == 'timemore-c2')
+    pg.click('#g-res [data-gstar="timemore-c2"]'); pg.wait_for_timeout(200)
+    check('picker: star adds a favourite', pg.evaluate("S.prefs.favGrinders") == ['fellow-ode-2', 'timemore-c2'] and pg.locator('#g-chips .gchip').count() == 2)
+    pg.click('#g-res [data-gpick="timemore-c2"]'); pg.wait_for_timeout(300)
+    check('picker: pick from results', pg.evaluate("document.getElementById('s-grinder').value") == 'timemore-c2' and 'clicks' in pg.inner_text('#s-ginfo') and pg.input_value('#g-q') == '')
+    pg.click('#g-chips [data-gpick="fellow-ode-2"]'); pg.wait_for_timeout(300)
+    check('picker: one tap back via favourite', pg.evaluate("document.getElementById('s-grinder').value") == 'fellow-ode-2')
+    pg.click('#sheet-save'); pg.wait_for_timeout(500)
+    st = pg.evaluate("setupById('setup_a')")
+    check('picker: saved setup unchanged', st['grinderId'] == 'fellow-ode-2' and st['name'] == 'V60 at home' and st['kettle'] == 'Fellow Stagg EKG', str(st))
+    pg.evaluate("save({ id:'setup_o', kind:'setup', created:2, name:'Office', brewer:'Kalita', grinderId:null, grinder:'My Odd Mill', grinderType:'electric' })"); pg.wait_for_timeout(200)
+    pg.evaluate("ACT.editSetup('setup_o')"); pg.wait_for_timeout(700)
+    check('picker: typed grinder keeps its name', pg.input_value('#s-grinder-other') == 'My Odd Mill' and pg.is_visible('#gtype') and 'Other grinder' in pg.inner_text('#g-cur'))
+    pg.click('#sheet-save'); pg.wait_for_timeout(500)
+    so = pg.evaluate("setupById('setup_o')")
+    check('picker: typed grinder saved as before', so['grinder'] == 'My Odd Mill' and so['grinderId'] is None and so['grinderType'] == 'electric', str(so))
+    pg.evaluate("remove('setup', 'setup_o'); save({ ...S.prefs, favGrinders: undefined, setupId:'setup_a' })"); pg.wait_for_timeout(300)
+    pg.screenshot(path='/tmp/drawdown-picker.png')
+
     # 2b. roast level from tasting notes alone (flavour-wheel lexicon)
     NOTES = {'Jasmine, bergamot, white peach': 'light', 'Blackcurrant, hibiscus, black tea': 'light', 'Strawberry, Blueberry jam, Lemon verbena': 'light',
              'Peach, Wild Strawberry, Speculaas, Chestnut': 'medium-light', 'Red apple, honey, almond': 'medium-light',

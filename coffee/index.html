@@ -169,6 +169,27 @@ nav a[aria-current="page"]{color:var(--accent)}
 .frow label{flex:none;min-width:96px}
 .frow input,.frow select{flex:1;min-width:0;text-align:right;background:none;border:0;font-size:17px;color:var(--sec);padding:6px 0;-webkit-appearance:none;appearance:none}
 .frow select{direction:rtl}
+/* grinder picker (v1.28, "Inline"): favourites as chips, search in place */
+.gchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.gchip{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--sep);font-size:15px;color:var(--sec);background:none}
+.gchip[aria-pressed=true]{border-color:var(--label);color:var(--label)}
+.gchip svg,.gstar svg{width:15px;height:15px}
+.gcur{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 16px;font-size:17px;border-bottom:1px solid var(--sep)}
+.gcur span{color:var(--sec);font-weight:300;flex:none}
+.gsearch{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px}
+.gsearch svg{flex:none;opacity:.6}
+.gsearch input{flex:1;min-width:0;font-size:17px;background:none;border:0;color:var(--label);padding:10px 0;outline:none}
+.gsearch input::placeholder{color:var(--off)}
+.gsearch input::-webkit-search-cancel-button,.gsearch input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.gclr{color:var(--sec);font-size:14px;text-decoration:underline;text-underline-offset:3px;background:none;border:0}
+.gres{max-height:340px;overflow:auto;overscroll-behavior:contain}
+.git{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 4px 0 16px;border-top:1px solid var(--sep);text-align:left;background:none;color:var(--label)}
+.git .nm{flex:1;font-size:17px;line-height:1.25;padding:8px 0}.git .nm small{display:block;color:var(--sec);font-size:13px;font-weight:300;margin-top:2px}
+.git mark{background:none;color:var(--label);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.git:active{background:var(--track)}
+.gstar{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--off);background:none;border:0;transition:transform 160ms var(--ease)}
+.gstar:active{transform:scale(.85)}.gstar[aria-pressed=true]{color:var(--label)}
+.gnone{color:var(--sec);font-size:15px;padding:14px 16px;border-top:1px solid var(--sep)}
 .frow input:focus{color:var(--label);outline:none}
 .frow input::placeholder{color:var(--ter)}
 .frow + .frow::before,.frow + .srow::before,.srow + .frow::before,.srow + .srow::before,.ta::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
@@ -874,7 +895,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.27 · 12 Dec 2026';
+const APP_VERSION = '1.28 · 12 Dec 2026';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -2454,6 +2475,52 @@ function grinderOptions(type, sel){
   return Object.keys(groups).sort((a,b) => a.localeCompare(b)).map(b => `<optgroup label="${esc(b)}">${groups[b].map(g => `<option value="${g.id}" ${g.id === sel ? 'selected' : ''}>${esc(b + ' ' + g.model)}</option>`).join('')}</optgroup>`).join('')
     + `<option value="other" ${sel === 'other' ? 'selected' : ''}>Other grinder…</option>`;
 }
+/* grinder picker: favourites (prefs.favGrinders; until you star anything, the grinders in your saved setups),
+   the current pick, and a search over brand, model and nicknames. The hidden #s-grinder stays the source of truth. */
+const G_LENS = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.5 11.5L16 16"/></svg>';
+const G_STAR = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.9l5-.7z"/></svg>', G_STARF = G_STAR.replace('fill="none"', 'fill="currentColor"');
+function favGrinders(){
+  const f = Array.isArray(S.prefs.favGrinders) ? S.prefs.favGrinders : [...new Set(S.setups.map(st => grinderOf(st)?.id).filter(Boolean))];
+  return f.filter(id => GMAP[id]);
+}
+const gnorm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function findGrinders(q){
+  const w = gnorm(q).split(' ').filter(Boolean); if(!w.length) return [];
+  return GRINDERS.map(g => { const nm = gnorm(gName(g)), hay = nm + ' ' + gnorm((g.alias || []).join(' '));
+    if(!w.every(x => hay.includes(x))) return null;
+    return { g, score: w.reduce((t, x) => t + (nm.startsWith(x) ? 3 : nm.split(' ').some(p => p.startsWith(x)) ? 2 : 1), 0) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).map(x => x.g);
+}
+function gMark(text, q){ let out = esc(text); gnorm(q).split(' ').filter(Boolean).forEach(x => { out = out.replace(new RegExp('(' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return out; }
+const gScale = g => g.kind === 'text' ? 'type your setting' : g.kind === 'ode' ? 'dial 1–11' : g.kind === 'rot' ? 'rotation.number.tick' : `${g.min}–${g.max} ${g.unit}`;
+function drawGrinderPick(){
+  const chips = $('#g-chips'); if(!chips) return;
+  const v = $('#s-grinder').value, q = $('#g-q').value.trim(), favs = favGrinders(), g = GMAP[v];
+  chips.innerHTML = favs.map(id => `<button type="button" class="gchip" data-gpick="${id}" aria-pressed="${id === v}">${G_STARF}${esc(GMAP[id].model.split(' / ')[0])}</button>`).join('');
+  chips.hidden = !favs.length;
+  $('#g-cur').innerHTML = g ? `${esc(gName(g))}<span>${g.type === 'hand' ? 'Hand' : 'Electric'}</span>` : `Other grinder<span>typed</span>`;
+  const res = q ? findGrinders(q).slice(0, 12) : [];
+  $('#g-res').innerHTML = !q ? '' : res.map(x => { const on = favs.includes(x.id);
+    return `<div class="git" role="option" aria-selected="${x.id === v}" tabindex="0" data-gpick="${x.id}"><span class="nm">${gMark(gName(x), q)}<small>${x.type === 'hand' ? 'Hand' : 'Electric'} · ${gScale(x)}</small></span><button type="button" class="gstar" data-gstar="${x.id}" aria-pressed="${on}" aria-label="${on ? 'Remove from' : 'Add to'} favourites">${on ? G_STARF : G_STAR}</button></div>`; }).join('')
+    + `<div class="git" role="option" tabindex="0" data-gpick="other"><span class="nm">${res.length ? 'Not listed?' : `Nothing called “${esc(q)}”.`}<small>Add it as another grinder and type its settings</small></span></div>`;
+  $('#g-clr').hidden = !q;
+}
+function wireGrinderPick(){
+  const box = $('#setup-form'), q = $('#g-q'); if(!box || !q) return;
+  q.addEventListener('input', drawGrinderPick);
+  q.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); const f = $('#g-res [data-gpick]'); if(f && q.value.trim()) f.click(); } });
+  $('#g-clr').addEventListener('click', () => { q.value = ''; drawGrinderPick(); q.focus(); });
+  box.addEventListener('click', e => {
+    const st = e.target.closest('[data-gstar]');
+    if(st){ e.preventDefault(); e.stopPropagation(); const id = st.dataset.gstar, f = favGrinders();
+      save({ ...S.prefs, favGrinders: f.includes(id) ? f.filter(x => x !== id) : [...f, id] }); SFX.tap(); drawGrinderPick(); return; }
+    const pk = e.target.closest('[data-gpick]'); if(!pk) return;
+    const id = pk.dataset.gpick; $('#s-grinder').value = id; if(GMAP[id]) setupType = GMAP[id].type;
+    q.value = ''; q.blur(); SFX.tap(); onGrinderPick();
+  });
+  box.addEventListener('keydown', e => { const it = e.target.closest('.git'); if(it && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); it.click(); } });
+  drawGrinderPick();
+}
 function grinderInfo(g){
   if(!g) return 'Type your grinder’s name. Grind is then entered as free text, and tips describe the grind in words.';
   const how = g.kind === 'text' ? `You type the setting as ${g.unit}.` : g.kind === 'ode' ? 'Slider follows the dial: 4, 4.1, 4.2, 5.' : g.kind === 'rot' ? 'Slider follows rotation.number.tick.' : `Slider in ${g.unit === 'setting' ? 'dial settings' : g.unit}.`;
@@ -2473,13 +2540,17 @@ function openSetupForm(pre = {}, editId = null){
     <datalist id="brewers">${BREWERS.map(b => `<option>${esc(b)}</option>`).join('')}</datalist>
     <datalist id="kettles">${KETTLES.map(b => `<option>${esc(b)}</option>`).join('')}</datalist>
     <div class="sec-h"><span>Grinder</span></div>
-    <div class="seg" id="gtype" data-on="${setupType === 'electric' ? 'top' : 'all'}" role="tablist"><span class="seg-thumb" aria-hidden="true"></span>
-      <button type="button" role="tab" aria-selected="${setupType === 'hand'}" data-act="gtype" data-id="hand">Hand</button>
-      <button type="button" role="tab" aria-selected="${setupType === 'electric'}" data-act="gtype" data-id="electric">Electric</button></div>
+    <div class="gchips" id="g-chips"></div>
     <div class="grp">
-      <div class="frow"><label for="s-grinder">Model</label><select id="s-grinder">${grinderOptions(setupType, sel)}</select></div>
+      <div class="gcur" id="g-cur"></div>
+      <label class="gsearch">${G_LENS}<input id="g-q" type="search" placeholder="Find another grinder" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Find a grinder" aria-controls="g-res"><button type="button" class="gclr" id="g-clr" hidden>Clear</button></label>
+      <div class="gres" id="g-res" role="listbox" aria-label="Grinders"></div>
       <div class="frow" id="s-other-row" ${sel === 'other' ? '' : 'hidden'}><label for="s-grinder-other">Name</label><input id="s-grinder-other" value="${esc(sel === 'other' ? pre.grinder : '')}" placeholder="Brand and model"></div>
     </div>
+    <input type="hidden" id="s-grinder" value="${sel}">
+    <div class="seg" id="gtype" ${sel === 'other' ? '' : 'hidden'} style="margin-top:12px" data-on="${setupType === 'electric' ? 'top' : 'all'}" role="tablist"><span class="seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" aria-selected="${setupType === 'hand'}" data-act="gtype" data-id="hand">Hand</button>
+      <button type="button" role="tab" aria-selected="${setupType === 'electric'}" data-act="gtype" data-id="electric">Electric</button></div>
     <div class="gprev" id="s-gprev">${gImg(GMAP[sel])}</div>
     <p class="foot" id="s-ginfo">${esc(grinderInfo(GMAP[sel]))}</p>
     <div class="sec-h"><span>Kettle and filter</span></div>
@@ -2491,7 +2562,7 @@ function openSetupForm(pre = {}, editId = null){
     <p class="foot">Grind ranges come from the Honest Coffee Guide grind chart. They’re a starting point, since burrs and beans vary.</p>
     ${editId ? `<div class="grp" style="margin-top:20px"><button class="cell" type="button" data-act="delSetup" data-id="${editId}"><span class="c-title" style="color:var(--red)">Delete setup</span></button></div>` : ''}
   </form>`, { form:'setup-form' });
-  $('#s-grinder').onchange = onGrinderPick;
+  wireGrinderPick();
   $('#setup-form').onsubmit = e => {
     e.preventDefault();
     const old = editId ? setupById(editId) : null, v = $('#s-grinder').value, g = GMAP[v];
@@ -2511,7 +2582,7 @@ function openSetupForm(pre = {}, editId = null){
 }
 function onGrinderPick(){
   const v = $('#s-grinder').value, info = $('#s-ginfo');
-  $('#s-other-row').hidden = v !== 'other';
+  $('#s-other-row').hidden = v !== 'other'; $('#gtype').hidden = v !== 'other'; drawGrinderPick();
   info.textContent = grinderInfo(GMAP[v]); restartAnim(info, 'swapin');
   const pv = $('#s-gprev'); if(pv){ pv.innerHTML = gImg(GMAP[v]); restartAnim(pv, 'swapin'); }
   if(v === 'other') setTimeout(() => $('#s-grinder-other').focus(), 50);
@@ -2637,7 +2708,7 @@ const ACT = {
   gtype(t){
     if(setupType === t) return; setupType = t;
     const s = $('#gtype'); s.dataset.on = t === 'electric' ? 'top' : 'all'; s.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === t)));
-    const sel = $('#s-grinder'), cur = sel.value; sel.innerHTML = grinderOptions(t, cur === 'other' ? 'other' : GRINDERS.find(g => g.type === t).id); onGrinderPick(); },
+  },
   delSetup(id, btn){ armDelete(btn, () => { remove('setup', id); if(S.prefs.setupId === id) save({ ...S.prefs, setupId: S.setups[0]?.id || null }); closeSheet(); }); }
 };
 document.addEventListener('click', e => {
