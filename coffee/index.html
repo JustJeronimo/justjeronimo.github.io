@@ -895,7 +895,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.28 · 12 Dec 2026';
+const APP_VERSION = '1.29 · 12 Dec 2026';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -973,7 +973,9 @@ function curPlan(){
 }
 function curPlan0(){
   if(S.prefs.plan) return { setupId: curSetup()?.id, ...S.prefs.plan };
-  const last = S.brews[0];
+  let last = S.brews[0];
+  const cg = grinderOf(curSetup());
+  if(last && cg && last.gid && last.gid !== cg.id){ const mine = S.brews.find(b => b.beanId === last.beanId && b.gid === cg.id); if(mine) last = mine; }
   if(last?.advice?.next) { const n = last.advice.next; return { ...brewFrom(last), ...Object.fromEntries(Object.entries(n).filter(([,v]) => v != null && v !== '')), source: last.advice.rule ? 'Quick tip from your last cup' : 'AI suggestion from your last cup' }; }
   if(last) return { ...brewFrom(last), source:'Same as your last brew' };
   return { setupId: curSetup()?.id, dose:15, water:250, grind: gStart(curSetup()), temp:94, bloomWater:45, bloomTime:45, targetTime:'3:00', source:'Starter recipe' };
@@ -991,7 +993,10 @@ function scaleRecipe(r, dose, setup){
 /* what to brew with these beans: your last cup of them on this setup (its tip if there is one), else the beans'
    own suggested recipe; then sized to the portion you're brewing now */
 function planFor(bean, setup, dose){
-  const last = S.brews.find(b => b.beanId === bean.id && (!setup || b.setupId === setup.id));
+  /* per grinder (v1.29): the last cup of these beans on THIS grinder wins, so a hand grinder and an electric one
+     each keep their own dialled-in setting; only with no cup on this grinder is another grinder's setting converted */
+  const g = grinderOf(setup), mine = g && S.brews.find(b => b.beanId === bean.id && b.gid === g.id);
+  const last = mine || S.brews.find(b => b.beanId === bean.id && (!setup || b.setupId === setup.id));
   let r, source;
   if(last?.advice?.next){ r = { ...brewFrom(last), ...Object.fromEntries(Object.entries(last.advice.next).filter(([,v]) => v != null && v !== '')) }; source = 'Tip from your last cup of ' + beanLabel(bean); }
   else if(last){ r = { ...brewFrom(last), targetTime: last.targetTime || '3:00' }; source = 'Your last cup of ' + beanLabel(bean); }
@@ -2589,6 +2594,8 @@ function onGrinderPick(){
 }
 function switchSetup(id, fromG){
   const st = setupById(id), p = curPlan0(), g = grinderOf(st), from = fromG || GMAP[p.gid];
+  const bean = p.beanId && beanById(p.beanId);
+  if(bean && g && S.brews.some(b => b.beanId === bean.id && b.gid === g.id)){ const q = planFor(bean, st, p.dose); if(q){ save({ ...S.prefs, setupId:id, plan: { ...q, gid: g.id, at: Date.now() } }); return; } }
   const grind = from && g && from.id !== g.id ? (convertGrind(p.grind, from, g) ?? gStart(st)) : fitGrind(p.grind, st, p.gid);
   save({ ...S.prefs, setupId:id, plan: { ...p, setupId:id, grind, gid: g?.id || null } });
 }

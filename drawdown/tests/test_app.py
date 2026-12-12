@@ -215,6 +215,20 @@ with sync_playwright() as p:
     pg.evaluate("remove('setup', 'setup_o'); save({ ...S.prefs, favGrinders: undefined, setupId:'setup_a' })"); pg.wait_for_timeout(300)
     pg.screenshot(path='/tmp/drawdown-picker.png')
 
+    # 2f. each grinder keeps its own dialled-in setting for the same beans
+    pg.evaluate("""(() => {
+      save({ id:'brew_c2', kind:'brew', date:'2099-12-01T08:00:00Z', setupId:'setup_a', beanId:'bean_a', gid:'timemore-c2', dose:15, water:250, grind:'20', temp:94, bloomWater:45, bloomTime:45, time:180, rating:4, tags:[], notes:'', advice:null });
+      save({ id:'brew_ode', kind:'brew', date:'2099-12-02T08:00:00Z', setupId:'setup_a', beanId:'bean_a', gid:'fellow-ode-2', dose:15, water:250, grind:'4.2', temp:94, bloomWater:45, bloomTime:45, time:180, rating:4, tags:[], notes:'', advice:null });
+      save({ ...S.prefs, plan:null });
+    })()"""); pg.wait_for_timeout(300)
+    check('same beans on the Ode: your Ode setting', pg.evaluate("planFor(beanById('bean_a'), setupById('setup_a'), 15).grind") == '4.2')
+    pg.evaluate("save({ ...S.prefs, plan:{ ...planFor(beanById('bean_a'), setupById('setup_a'), 15), source:'x' } })"); pg.wait_for_timeout(200)
+    pg.evaluate("(() => { const o = setupById('setup_a'); save({ ...o, grinderId:'timemore-c2', grinder:'Timemore C2' }); switchSetup('setup_a', GMAP['fellow-ode-2']); })()"); pg.wait_for_timeout(300)
+    check('switch to the C2: your C2 setting, not a conversion', pg.evaluate("curPlan().grind") == '20', pg.evaluate("curPlan().grind"))
+    pg.evaluate("(() => { const o = setupById('setup_a'); save({ ...o, grinderId:'fellow-ode-2', grinder:'Fellow Ode Gen 2' }); switchSetup('setup_a', GMAP['timemore-c2']); })()"); pg.wait_for_timeout(300)
+    check('and back to the Ode: your Ode setting again', pg.evaluate("curPlan().grind") == '4.2', pg.evaluate("curPlan().grind"))
+    pg.evaluate("remove('brew', 'brew_c2'); remove('brew', 'brew_ode'); save({ ...S.prefs, plan:null })"); pg.wait_for_timeout(300)
+
     # 2b. roast level from tasting notes alone (flavour-wheel lexicon)
     NOTES = {'Jasmine, bergamot, white peach': 'light', 'Blackcurrant, hibiscus, black tea': 'light', 'Strawberry, Blueberry jam, Lemon verbena': 'light',
              'Peach, Wild Strawberry, Speculaas, Chestnut': 'medium-light', 'Red apple, honey, almond': 'medium-light',
