@@ -874,7 +874,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.26 · 12 Dec 2026';
+const APP_VERSION = '1.27 · 12 Dec 2026';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -929,7 +929,8 @@ function convertGrind(val, fromG, toG){
   return gStr(toG, b.lo + (i - a.lo) / Math.max(1, a.hi - a.lo) * (b.hi - b.lo));
 }
 function fitGrind(val, setup, gid){
-  const g = grinderOf(setup), z = gZone(g); if(!g || !z) return val;
+  const g = grinderOf(setup), z = gZone(g); if(!g) return val;
+  if(!z) return gid && gid !== g.id && GMAP[gid] ? '' : val;   // typed grinder: another grinder's number means nothing here
   if(gid && gid !== g.id && GMAP[gid]){ const c = convertGrind(val, GMAP[gid], g); if(c != null) return c; }
   if(gid === g.id) return val;
   const i = gIdx(g, val), span = z.hi - z.lo;

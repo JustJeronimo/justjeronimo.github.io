@@ -173,6 +173,14 @@ with sync_playwright() as p:
 
     # 2d. another grinder: settings are carried over by their place in the range, never shown in the old notation
     check('Ode 4.1 on a Timemore C2 lands in its V60 zone', pg.evaluate("convertGrind('4.1', GMAP['fellow-ode-2'], GMAP['timemore-c2'])") in [str(n) for n in range(16, 21)], pg.evaluate("convertGrind('4.1', GMAP['fellow-ode-2'], GMAP['timemore-c2'])"))
+    sweep = pg.evaluate("""(() => { const mod = GRINDERS.filter(g => g.kind !== 'text'), bad = []; let n = 0;
+      for(const a of mod) for(const b of mod){ const za = gZone(a), zb = gZone(b); if(!za || !zb){ bad.push('no zone ' + a.id); continue; }
+        const tol = Math.ceil((zb.hi - zb.lo) / Math.max(1, za.hi - za.lo)) + 1;
+        for(const [i, lo, hi] of [[za.start, zb.vlo, zb.vhi], [za.vlo, zb.vlo - tol, zb.vlo + tol], [za.vhi, zb.vhi - tol, zb.vhi + tol]]){
+          n++; const c = convertGrind(gStr(a, i), a, b), j = gIdx(b, c); if(j == null || j < lo || j > hi) bad.push(`${a.id} ${gStr(a, i)} → ${b.id} ${c}`); } }
+      return { n, bad: bad.slice(0, 8) }; })()""")
+    check(f"every grinder pair converts into the right zone ({sweep['n']} checks)", not sweep['bad'], str(sweep['bad']))
+    check('a typed grinder never shows another grinder\'s number', pg.evaluate("(() => { const t = GRINDERS.find(g => g.kind === 'text'); return fitGrind('4.1', { grinderId: t.id }, 'fellow-ode-2'); })()") == '')
     pg.evaluate("save({ ...S.prefs, plan:{ setupId:'setup_a', dose:15, water:240, grind:'4', temp:94, bloomWater:45, bloomTime:45, targetTime:'3:00', source:'Adjusted by you' } })"); pg.wait_for_timeout(200)
     pg.evaluate("(() => { const o = setupById('setup_a'); save({ ...o, grinderId:'timemore-c2', grinder:'Timemore C2' }); switchSetup('setup_a', GMAP['fellow-ode-2']); })()"); pg.wait_for_timeout(300)
     g2 = pg.evaluate("curPlan().grind")
