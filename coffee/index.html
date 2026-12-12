@@ -874,7 +874,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.25 · 1 Dec 2026';
+const APP_VERSION = '1.26 · 12 Dec 2026';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -920,6 +920,21 @@ function gHint(g){
   const z = gZone(g), u = gUnit(g) ? ' ' + gUnit(g) : '';
   return z ? `V60 zone ${gStr(g, z.vlo)}–${gStr(g, z.vhi)}${u} · start around ${gStr(g, z.start)}` : `Pour-over range ${g.po[0]} – ${g.po[1]} (${g.unit})`;
 }
+/* grind across grinders (v1.26): a setting only means something on the grinder it was written for. Plans and brews
+   remember that grinder (gid); moving to another one carries the setting over by its place in each grinder's
+   pour-over range (Ode 4.1 → about the same spot on a C2), and a setting with no known grinder that sits way outside
+   this grinder's range is replaced by its V60 start. */
+function convertGrind(val, fromG, toG){
+  const a = gZone(fromG), b = gZone(toG), i = gIdx(fromG, val); if(!a || !b || i == null) return null;
+  return gStr(toG, b.lo + (i - a.lo) / Math.max(1, a.hi - a.lo) * (b.hi - b.lo));
+}
+function fitGrind(val, setup, gid){
+  const g = grinderOf(setup), z = gZone(g); if(!g || !z) return val;
+  if(gid && gid !== g.id && GMAP[gid]){ const c = convertGrind(val, GMAP[gid], g); if(c != null) return c; }
+  if(gid === g.id) return val;
+  const i = gIdx(g, val), span = z.hi - z.lo;
+  return i == null || i < z.lo - span * .5 || i > z.hi + span * .5 ? gStr(g, z.start) : val;
+}
 function gStart(setup){ const g = grinderOf(setup), z = gZone(g); return z ? gStr(g, z.start) : ''; }
 function shiftGrind(val, clicks, setup){
   const g = grinderOf(setup);
@@ -929,8 +944,12 @@ function shiftGrind(val, clicks, setup){
 }
 
 /* ---------- plan (what you're about to brew) ---------- */
-function brewFrom(b){ return { setupId:b.setupId, beanId:b.beanId, dose:b.dose, water:b.water, grind:b.grind, temp:b.temp, bloomWater:b.bloomWater, bloomTime:b.bloomTime }; }
+function brewFrom(b){ return { setupId:b.setupId, beanId:b.beanId, gid:b.gid, dose:b.dose, water:b.water, grind:b.grind, temp:b.temp, bloomWater:b.bloomWater, bloomTime:b.bloomTime }; }
 function curPlan(){
+  const p = curPlan0(), st = setupById(p.setupId) || curSetup(), g = grinderOf(st);
+  return p.grind ? { ...p, grind: fitGrind(p.grind, st, p.gid), gid: g?.id || p.gid } : p;
+}
+function curPlan0(){
   if(S.prefs.plan) return { setupId: curSetup()?.id, ...S.prefs.plan };
   const last = S.brews[0];
   if(last?.advice?.next) { const n = last.advice.next; return { ...brewFrom(last), ...Object.fromEntries(Object.entries(n).filter(([,v]) => v != null && v !== '')), source: last.advice.rule ? 'Quick tip from your last cup' : 'AI suggestion from your last cup' }; }
@@ -956,10 +975,10 @@ function planFor(bean, setup, dose){
   else if(last){ r = { ...brewFrom(last), targetTime: last.targetTime || '3:00' }; source = 'Your last cup of ' + beanLabel(bean); }
   else { r = (setup && bean.recipes?.[setup.id]) || (setup && starterRecipe(bean, setup)); source = 'Suggested for ' + beanLabel(bean); }
   if(!r) return null;
-  const { pours, why, at, ...core } = r;
+  const { pours, why, at, ...core } = r; if(core.grind) core.grind = fitGrind(core.grind, setup, last ? last.gid : r.gid);
   return { ...scaleRecipe(core, dose || core.dose, setup), setupId: setup?.id, beanId: bean.id, source };
 }
-function setPlan(p, source){ const { fromAdvice, ...rest } = p; save({ ...S.prefs, plan: { ...rest, source, at: Date.now() } }); }
+function setPlan(p, source){ const { fromAdvice, ...rest } = p, g = grinderOf(setupById(p.setupId) || curSetup()); save({ ...S.prefs, plan: { ...rest, gid: g?.id || rest.gid, source, at: Date.now() } }); }
 function pourPlan(p){
   const water = p.water || 250, bw = Math.min(water, p.bloomWater || Math.round((p.dose || 15) * 3)), bt = p.bloomTime || 45;
   const rest = Math.max(0, water - bw), n = rest > 230 ? 4 : rest > 0 ? 3 : 0, each = n ? Math.round(rest / n / 5) * 5 : 0;
@@ -2482,7 +2501,10 @@ function openSetupForm(pre = {}, editId = null){
       kettle: $('#s-kettle').value.trim(), filter: $('#s-filter').value.trim(), notes: $('#s-notes').value.trim() };
     save(s);
     if(!S.prefs.setupId || !setupById(S.prefs.setupId)) switchSetup(s.id);
-    else if(S.prefs.setupId === s.id && old && old.grinderId !== s.grinderId) switchSetup(s.id);
+    else if(S.prefs.setupId === s.id && old && old.grinderId !== s.grinderId) switchSetup(s.id, grinderOf(old));
+    if(old && old.grinderId !== s.grinderId){ const from = grinderOf(old), to = grinderOf(s);
+      S.beans.filter(b => b.recipes?.[s.id]?.grind).forEach(b => { const r = b.recipes[s.id], c = convertGrind(r.grind, from, to);
+        save({ ...b, recipes: { ...b.recipes, [s.id]: { ...r, grind: c ?? gStart(s) } } }); }); }
     closeSheet();
   };
 }
@@ -2493,10 +2515,10 @@ function onGrinderPick(){
   const pv = $('#s-gprev'); if(pv){ pv.innerHTML = gImg(GMAP[v]); restartAnim(pv, 'swapin'); }
   if(v === 'other') setTimeout(() => $('#s-grinder-other').focus(), 50);
 }
-function switchSetup(id){
-  const st = setupById(id), p = curPlan(), g = grinderOf(st);
-  const grind = g && g.kind !== 'text' && gIdx(g, p.grind) == null ? gStart(st) : p.grind;
-  save({ ...S.prefs, setupId:id, plan: { ...p, setupId:id, grind } });
+function switchSetup(id, fromG){
+  const st = setupById(id), p = curPlan0(), g = grinderOf(st), from = fromG || GMAP[p.gid];
+  const grind = from && g && from.id !== g.id ? (convertGrind(p.grind, from, g) ?? gStart(st)) : fitGrind(p.grind, st, p.gid);
+  save({ ...S.prefs, setupId:id, plan: { ...p, setupId:id, grind, gid: g?.id || null } });
 }
 
 
@@ -2559,7 +2581,7 @@ const ACT = {
   tTag(t, btn){ const on = taste.tags.includes(t); taste.tags = on ? taste.tags.filter(x => x !== t) : [...taste.tags, t]; btn.classList.toggle('on', !on); btn.setAttribute('aria-pressed', String(!on)); },
   tLog(){
     const p = curPlan(), st = setupById(p.setupId) || curSetup(), ms = tNow();
-    const b = { id: newId('brew'), kind:'brew', date: new Date().toISOString(), setupId: st?.id || null, beanId: p.beanId || null,
+    const b = { id: newId('brew'), kind:'brew', date: new Date().toISOString(), setupId: st?.id || null, beanId: p.beanId || null, gid: grinderOf(st)?.id || null,
       dose:p.dose, water:p.water, grind:p.grind, temp:p.temp, bloomWater:p.bloomWater, bloomTime:p.bloomTime,
       time: ms > 0 ? Math.round(ms / 1000) : null, rating: taste.rating, tags: [...taste.tags], notes: taste.notes.trim(), advice:null };
     stopTimer(true); resetFlow(); save(b); if(S.prefs.plan) save({ ...S.prefs, plan:null });
