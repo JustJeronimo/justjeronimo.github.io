@@ -103,3 +103,13 @@ grant execute on function public.ai_take_quota() to authenticated;
 
 -- seed: the owner (replace before running), then friends the same way
 -- insert into public.allowed_emails (email, note) values ('you@example.com', 'owner') on conflict do nothing;
+
+-- free-plan keep-alive (Dec 2026): one-row heartbeat, touched every 2 days by .github/workflows/supabase-keepalive.yml
+create table if not exists public.heartbeat (id int primary key default 1 check (id = 1), at timestamptz not null default now());
+alter table public.heartbeat enable row level security;
+create or replace function public.keepalive() returns timestamptz
+language sql volatile security definer set search_path = '' as $$
+  insert into public.heartbeat (id, at) values (1, now()) on conflict (id) do update set at = excluded.at returning at
+$$;
+revoke execute on function public.keepalive() from public;
+grant execute on function public.keepalive() to anon, authenticated;

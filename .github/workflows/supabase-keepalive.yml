@@ -1,20 +1,21 @@
 # Keeps the drawdown Supabase project (free plan) from pausing after 7 quiet days.
-# Every 3 days: one read-only query through the REST API with the publishable key (the same one the app page carries).
-# RLS returns nothing to an anonymous caller, so no data leaves the database; the query itself is the activity.
+# Every 2 days: calls keepalive(), which writes one timestamp to public.heartbeat (one row, nothing else).
+# Uses the publishable key the app page already carries; the function takes no input and returns only the time.
 name: Supabase keep-alive
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 */2 * *'
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Query drawdown
+      - name: Touch heartbeat
         run: |
-          code=$(curl -s -o /tmp/out -w '%{http_code}' \
-            'https://iwevmoxaovmfofoiherd.supabase.co/rest/v1/docs?select=id&limit=1' \
+          code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST \
+            'https://iwevmoxaovmfofoiherd.supabase.co/rest/v1/rpc/keepalive' \
             -H 'apikey: sb_publishable_l1uOJuHK89BiwBw9S2jKAA_YqWFh-q1' \
-            -H 'Authorization: Bearer sb_publishable_l1uOJuHK89BiwBw9S2jKAA_YqWFh-q1')
+            -H 'Authorization: Bearer sb_publishable_l1uOJuHK89BiwBw9S2jKAA_YqWFh-q1' \
+            -H 'Content-Type: application/json' -d '{}')
           echo "HTTP $code: $(cat /tmp/out)"
           [ "$code" = 200 ] || exit 1
