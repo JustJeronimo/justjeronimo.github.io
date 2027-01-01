@@ -229,6 +229,30 @@ with sync_playwright() as p:
     check('and back to the Ode: your Ode setting again', pg.evaluate("curPlan().grind") == '4.2', pg.evaluate("curPlan().grind"))
     pg.evaluate("remove('brew', 'brew_c2'); remove('brew', 'brew_ode'); save({ ...S.prefs, plan:null })"); pg.wait_for_timeout(300)
 
+    # 2g. finished bags: a bag not brewed in two weeks asks "Empty?"; tap the row or the button, finish, undo, brew again
+    pg.evaluate("""(() => { save({ id:'bean_z', kind:'bean', created:5, name:'Old Bag', roaster:'Test', origin:'Peru' });
+      save({ id:'brew_z', kind:'brew', date:new Date(Date.now() - 20 * 864e5).toISOString(), setupId:'setup_a', beanId:'bean_z', gid:'fellow-ode-2', dose:15, water:250, grind:'4.1', temp:94, bloomWater:45, bloomTime:45, time:180, rating:5, tags:[], notes:'' });
+      flow.step = 0; render(); })()"""); pg.wait_for_timeout(400)
+    check('idle bag: Empty? and last cup', pg.locator('.fl-stack[data-bean=bean_z] .fl-ask').inner_text() == 'Empty?' and 'Last cup 20 days ago' in pg.inner_text('.fl-stack[data-bean=bean_z]'))
+    check('fresh bag: no question', pg.locator('.fl-stack[data-bean=bean_a]').count() == 0)
+    pg.click('.fl-stack[data-bean=bean_z] .fl-nm'); pg.wait_for_timeout(500)
+    check('tap the row opens the buttons', pg.evaluate("document.querySelector('.fl-stack[data-bean=bean_z] .fl-drawer').classList.contains('on')") and pg.is_visible('[data-act=finishBean][data-id=bean_z]'))
+    pg.click('.fl-stack[data-bean=bean_z] .fl-ask'); pg.wait_for_timeout(500)
+    check('tap Empty? closes them again', not pg.evaluate("document.querySelector('.fl-stack[data-bean=bean_z] .fl-drawer').classList.contains('on')"))
+    pg.click('.fl-stack[data-bean=bean_z] .fl-ask'); pg.wait_for_timeout(450); pg.click('[data-act=finishBean][data-id=bean_z]'); pg.wait_for_timeout(600)
+    check('bag finished: off the list, in Finished bags', pg.locator('.fl-stack[data-bean=bean_z]').count() == 0 and 'Finished bags · 1' in pg.inner_text('#view') and pg.evaluate("!!beanById('bean_z').finished"))
+    check('finished keeps its brews', pg.evaluate("S.brews.some(b => b.id === 'brew_z')"))
+    check('undo bar shows', pg.evaluate("document.getElementById('undo').classList.contains('on')") and 'Old Bag finished' in pg.inner_text('#undo'))
+    pg.click('#undo button'); pg.wait_for_timeout(500)
+    check('undo puts it back', not pg.evaluate("!!beanById('bean_z').finished") and pg.locator('.fl-stack[data-bean=bean_z]').count() == 1)
+    pg.click('.fl-stack[data-bean=bean_z] .fl-nm'); pg.wait_for_timeout(450); pg.click('[data-act=keepBean][data-id=bean_z]'); pg.wait_for_timeout(500)
+    check('still brewing: quiet for two weeks and picked', pg.evaluate("beanIdleDays(beanById('bean_z')) === null && curPlan().beanId === 'bean_z'"))
+    pg.evaluate("(async () => { const b = beanById('bean_z'); await save({ ...b, keptAt: undefined }); await finishBean('bean_z'); flow.step = 0; flow.showDone = true; render(); })()"); pg.wait_for_timeout(500)
+    check('finished row shows brews and best', 'Old Bag' in pg.inner_text('.fl-done') and '1 brew' in pg.inner_text('.fl-done') and '★5' in pg.inner_text('.fl-done'))
+    pg.click('.fl-done [data-act=againBean]'); pg.wait_for_timeout(500)
+    check('brew again: back on the shelf and picked', not pg.evaluate("!!beanById('bean_z').finished") and pg.evaluate("curPlan().beanId") == 'bean_z')
+    pg.evaluate("remove('brew', 'brew_z'); remove('bean', 'bean_z'); flow.showDone = false; save({ ...S.prefs, plan:null })"); pg.wait_for_timeout(300)
+
     # 2b. roast level from tasting notes alone (flavour-wheel lexicon)
     NOTES = {'Jasmine, bergamot, white peach': 'light', 'Blackcurrant, hibiscus, black tea': 'light', 'Strawberry, Blueberry jam, Lemon verbena': 'light',
              'Peach, Wild Strawberry, Speculaas, Chestnut': 'medium-light', 'Red apple, honey, almond': 'medium-light',
@@ -337,15 +361,16 @@ with sync_playwright() as p:
     check('scan fills bean form', pg2.evaluate("document.getElementById('b-name')?.value") == 'Kochere')
     check('no page errors (AI)', not errs2, '; '.join(errs2))
     # 7. web version (no Claude): on-device label reader fills the form + starter recipe
+    _rd = __import__('datetime').date.today() - __import__('datetime').timedelta(days=10)   # fresh beans, so the recipe doesn't shift with the calendar
     MOCK_OCR = "window.Tesseract={recognize:(s,l,o)=>{o.logger({status:'recognizing text',progress:.5});return Promise.resolve({data:{text:%s,lines:%s}});}};" % (
-        json.dumps("FINCA EL PARAISO\nRoasted by Example Coffee Roasters\nColombia · Cauca\nProcess: Anaerobic washed\nVariety: Pink Bourbon, Caturra\nAltitude 1.850 masl\nTasting notes: strawberry, lychee, rose\nRoasted on 09/11/2026"),
+        json.dumps("FINCA EL PARAISO\nRoasted by Example Coffee Roasters\nColombia · Cauca\nProcess: Anaerobic washed\nVariety: Pink Bourbon, Caturra\nAltitude 1.850 masl\nTasting notes: strawberry, lychee, rose\nRoasted on " + _rd.strftime("%d/%m/%Y")),
         json.dumps([{"text": "FINCA EL PARAISO", "confidence": 90, "bbox": {"x0": 0, "y0": 0, "x1": 800, "y1": 120}}]))
     pg3, errs3 = page(MOCK_OCR)
     pg3.goto(URL + '#beans'); pg3.wait_for_timeout(700)
     pg3.set_input_files('#pick', img); pg3.wait_for_timeout(1000)
     pg3.click('[data-act=readLabel]'); pg3.wait_for_timeout(900)
     got = {k: pg3.evaluate(f"document.getElementById('{k}')?.value") for k in ['b-name', 'b-origin', 'b-process', 'b-date']}
-    check('web label reader', got == {'b-name': 'Finca El Paraiso', 'b-origin': 'Cauca, Colombia', 'b-process': 'Anaerobic washed', 'b-date': '2026-11-09'}, str(got))
+    check('web label reader', got == {'b-name': 'Finca El Paraiso', 'b-origin': 'Cauca, Colombia', 'b-process': 'Anaerobic washed', 'b-date': _rd.isoformat()}, str(got))
     pg3.click('#sheet-save'); pg3.wait_for_timeout(700)
     # strawberry/lychee/rose with no roast printed → guessed light (a click finer), anaerobic → a click coarser
     check('web starter recipe', pg3.evaluate("Object.values(S.beans.find(b => b.name === 'Finca El Paraiso').recipes)[0]?.grind") == '4.1')

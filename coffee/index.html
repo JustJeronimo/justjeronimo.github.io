@@ -546,6 +546,19 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .fl-nm{display:block;font:italic 400 23px/1.1 var(--serif)}
 .fl-mt{display:block;font-size:12.5px;color:var(--sec);font-weight:300;margin-top:3px}
 .fl-tick{flex:none;font-size:14px;margin-left:auto;padding-left:8px}
+.fl-stack{border-bottom:1px solid var(--grp3)}.fl-stack .fl-tick{margin-right:14px}.fl-stack .fl-row{border-bottom:0}
+.fl-ask{flex:none;min-height:34px;padding:0 11px;background:none;border:1.5px solid var(--grp3);color:var(--label);font:inherit;font-size:13px;white-space:nowrap;transition:border-color .2s var(--ease),transform .1s ease-out}
+.fl-ask[aria-expanded=true]{border-color:var(--label)}
+.fl-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--ease)}
+.fl-drawer.on{grid-template-rows:1fr}.fl-drawer>div{overflow:hidden;min-height:0}
+.fl-drawer .fl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 12px;margin:0}.fl-drawer .fl-btn{white-space:nowrap;min-width:0}
+.fl-fold{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;background:none;border:0;border-bottom:1px solid var(--grp3);color:var(--sec);font:inherit;font-size:15px;text-align:left}
+.fl-fold .chev{transition:transform .3s var(--ease)}.fl-fold[aria-expanded=true] .chev{transform:rotate(90deg)}
+.fl-done .fl-nm,.fl-done .fl-mt{color:var(--off)}.fl-done .thumb,.fl-done .pal{opacity:.45;filter:grayscale(.6)}
+.fl-again{flex:none;background:none;border:0;color:var(--label);font:inherit;font-size:13px;padding:12px 0 12px 16px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#undo{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:30;max-width:568px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;background:var(--label);color:#000;font-size:15px;transform:translateY(calc(100% + 40px));transition:transform .38s var(--ease)}
+#undo.on{transform:none}#undo button{background:none;border:0;color:#000;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:10px 0 10px 10px}
+@media (prefers-reduced-motion: reduce){.fl-drawer,#undo,.fl-fold .chev{transition-duration:.01s}}
 .fl-edit{flex:none;background:none;border:0;color:var(--sec);font:inherit;font-size:13px;padding:12px 0 12px 16px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .fl-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;background:var(--label);color:#000;font:inherit;font-size:14px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;margin-top:16px}
 .fl-btn.ol{background:transparent;color:var(--label);box-shadow:inset 0 0 0 1.5px var(--label);font-weight:400}
@@ -895,7 +908,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.29 · 12 Dec 2026';
+const APP_VERSION = '1.30 · 1 Jan 2027';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -1585,16 +1598,55 @@ function viewBrew(){
       ${on ? `<div class="fl-body${anim ? ' rise' : ''}">${body(i)}</div>` : ''}</section>`;
   }).join('')}</div>`;
 }
+/* finished bags (v1.30, "Tag" from https://claude.ai/artifact/HsJjxx5hYT4ox7WKrp9MMD): a bag you haven't brewed in
+   two weeks gets an "Empty?" button; tapping the row or the button folds open Bag's empty / Still brewing. Finished
+   bags leave the list (b.finished = ISO date) but keep their brews, best recipe and calendar colours; Brew again puts
+   one back. "Still brewing" (b.keptAt) quiets the question for another two weeks and picks the bag. */
+const IDLE_DAYS = 14;
+const lastCupOf = id => S.brews.find(x => x.beanId === id);
+function beanIdleDays(b){
+  const l = lastCupOf(b.id); if(!l || !l.date) return null;
+  const since = ms => Math.floor((Date.now() - ms) / 864e5);
+  const d = since(Date.parse(l.date)); if(d < IDLE_DAYS) return null;
+  if(b.keptAt && since(Date.parse(b.keptAt)) < IDLE_DAYS) return null;
+  return d;
+}
+const onShelf = () => S.beans.filter(b => !b.finished);
 function stepBeans(p){
-  const rows = S.beans.map(b => {
-    const d = daysOff(b.roastDate), on = p.beanId === b.id;
+  const thumb = b => b.photo ? `<img class="thumb" src="${esc(b.photo)}" alt="">` : palHTML(beanPalette(b));
+  const rows = onShelf().map(b => {
+    const d = daysOff(b.roastDate), on = p.beanId === b.id, idle = beanIdleDays(b), open = flow.ask === b.id;
+    if(idle != null) return `<div class="fl-stack" data-bean="${b.id}"><div class="fl-row"><button class="fl-opt" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">
+        ${thumb(b)}<span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">Last cup ${idle} days ago</span></span>
+        ${on ? '<span class="fl-tick" aria-hidden="true">✓</span>' : ''}</button><button class="fl-ask" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">Empty?</button></div>
+      <div class="fl-drawer${open ? ' on' : ''}" id="ask-${b.id}"><div><div class="fl-two"><button class="fl-btn" data-act="finishBean" data-id="${b.id}" ${open ? '' : 'tabindex="-1"'}>Bag’s empty</button><button class="fl-btn ol" data-act="keepBean" data-id="${b.id}" ${open ? '' : 'tabindex="-1"'}>Still brewing</button></div></div></div></div>`;
     return `<div class="fl-row"><button class="fl-opt" data-act="pickBean" data-id="${b.id}" aria-pressed="${on}">
-      ${b.photo ? `<img class="thumb" src="${esc(b.photo)}" alt="">` : palHTML(beanPalette(b))}
+      ${thumb(b)}
       <span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">${esc([b.roaster, b.origin, b.process].filter(Boolean).join(' · ') || 'No details yet')}${d != null ? ` · ${d} days` : ''}</span></span>
       ${on ? '<span class="fl-tick" aria-hidden="true">✓</span>' : ''}</button><button class="fl-edit" data-act="bean" data-id="${b.id}">Edit</button></div>`; }).join('');
-  return `${rows || '<p class="fl-why">No beans yet. Scan the bag you’re brewing now.</p>'}
+  const done = S.beans.filter(b => b.finished).sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
+  const doneRows = done.map(b => { const n = S.brews.filter(x => x.beanId === b.id), best = Math.max(0, ...n.map(x => x.rating || 0));
+    return `<div class="fl-row fl-done"><button class="fl-opt" data-act="bean" data-id="${b.id}">${thumb(b)}<span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">Finished ${esc(fmtDay(b.finished))} · ${n.length} brew${n.length === 1 ? '' : 's'}${best ? ` · best ★${best}` : ''}</span></span></button><button class="fl-again" data-act="againBean" data-id="${b.id}">Brew again</button></div>`; }).join('');
+  const fold = done.length ? `<button class="fl-fold" data-act="foldDone" aria-expanded="${!!flow.showDone}"><span>Finished bags · ${done.length}</span><span class="chev" aria-hidden="true">›</span></button>${flow.showDone ? doneRows : ''}` : '';
+  return `${rows || (done.length ? '<p class="fl-why">Every bag is finished. Scan the next one.</p>' : '<p class="fl-why">No beans yet. Scan the bag you’re brewing now.</p>')}${fold}
     <button class="fl-btn ol" data-act="scan">Scan a bag</button>
-    <p class="fl-links"><button class="link" data-act="pick">Choose a photo</button><button class="link" data-act="addBean">Add by hand</button>${S.beans.length ? '' : '<button class="link" data-act="noBean">Skip</button>'}</p>`;
+    <p class="fl-links"><button class="link" data-act="pick">Choose a photo</button><button class="link" data-act="addBean">Add by hand</button>${onShelf().length ? '' : '<button class="link" data-act="noBean">Skip</button>'}</p>`;
+}
+const fmtDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }); };
+function undoBar(msg, undo){
+  let u = $('#undo'); if(!u){ u = document.createElement('div'); u.id = 'undo'; u.setAttribute('role', 'status'); document.body.appendChild(u); }
+  u.innerHTML = `<span></span><button type="button">Undo</button>`; u.firstChild.textContent = msg;
+  clearTimeout(undoBar.t); requestAnimationFrame(() => u.classList.add('on'));
+  u.querySelector('button').onclick = () => { u.classList.remove('on'); SFX.tap(); undo(); };
+  undoBar.t = setTimeout(() => u.classList.remove('on'), 5000);
+}
+async function finishBean(id){
+  const b = beanById(id); if(!b) return;
+  const plan = S.prefs.plan, wasPicked = plan?.beanId === id;
+  flow.ask = null; await save({ ...b, finished: new Date().toISOString() });
+  if(wasPicked){ const next = onShelf()[0]; if(next){ const q = planFor(next, curSetup(), plan.dose); if(q) await save({ ...S.prefs, plan: { ...q, at: Date.now() } }); } }
+  render(); SFX.snap();
+  undoBar(`${beanLabel(b)} finished`, async () => { const { finished, ...rest } = beanById(id) || b; await save(rest); if(wasPicked) await save({ ...S.prefs, plan }); render(); });
 }
 function stepGear(p, cur){
   const rows = S.setups.map(s => `<div class="fl-row"><button class="fl-opt" data-act="pickSetup" data-id="${s.id}" aria-pressed="${cur?.id === s.id}">
@@ -2086,7 +2138,7 @@ function beanDetailHTML(b){
     <div class="sec-h"><span>Brews</span><span>${brews.length}</span></div>
     <div class="grp">${brews.length ? brews.slice(0, 10).map(x => rowBrew(x, false)).join('') : '<div class="empty">No brews with these beans yet.</div>'}</div>
     <div class="sec-h"><span></span></div>
-    <div class="grp"><button class="cell" data-act="editBean" data-id="${b.id}"><span class="c-title">Edit beans</span></button><button class="cell" data-act="delBean" data-id="${b.id}"><span class="c-title" style="color:var(--red)">Delete beans</span></button></div>`;
+    <div class="grp"><button class="cell" data-act="editBean" data-id="${b.id}"><span class="c-title">Edit beans</span></button>${b.finished ? `<button class="cell" data-act="againBean" data-id="${b.id}"><span class="c-title">Brew again</span></button>` : `<button class="cell" data-act="finishFromDetail" data-id="${b.id}"><span class="c-title">Finished the bag</span></button>`}<button class="cell" data-act="delBean" data-id="${b.id}"><span class="c-title" style="color:var(--red)">Delete beans</span></button></div>`;
 }
 function wireBeanDetail(id){
   const f = $('#origin-form'); if(!f) return;
@@ -2654,6 +2706,15 @@ const ACT = {
   pickBean(id){ const p = curPlan(), b = beanById(id); flow.noBean = false; const n = S.setups.length ? 2 : 1; flow.step = n;
     const q = b && p.beanId !== id ? planFor(b, curSetup(), p.dose) : null; q ? setPlan(q, q.source) : setPlan({ ...p, beanId: id }, p.source); goStep(n); },
   noBean(){ flow.noBean = true; goStep(S.setups.length ? 2 : 1); },
+  askBean(id){ flow.ask = flow.ask === id ? null : id;
+    document.querySelectorAll('.fl-stack[data-bean]').forEach(st => { const on = st.dataset.bean === flow.ask;
+      st.querySelector('.fl-drawer').classList.toggle('on', on);
+      st.querySelectorAll('[aria-expanded]').forEach(x => x.setAttribute('aria-expanded', String(on)));
+      st.querySelectorAll('.fl-drawer .fl-btn').forEach(x => on ? x.removeAttribute('tabindex') : x.setAttribute('tabindex', '-1')); }); },
+  finishBean(id){ finishBean(id); },
+  async keepBean(id){ const b = beanById(id); if(!b) return; flow.ask = null; await save({ ...b, keptAt: new Date().toISOString() }); ACT.pickBean(id); },
+  async againBean(id){ const b = beanById(id); if(!b) return; const { finished, ...rest } = b; await save({ ...rest, keptAt: new Date().toISOString() }); closeSheet(); ACT.pickBean(id); SFX.snap(); },
+  foldDone(){ flow.showDone = !flow.showDone; render(); },
   pickSetup(id){ flow.step = 2; switchSetup(id); goStep(2); },
   useRecipe(){ goStep(3); },
   tRate(i){ taste.rating = taste.rating === +i ? 0 : +i; document.querySelectorAll('#t-rating button').forEach((b, k) => { const on = k < taste.rating; if(on && !b.classList.contains('on')) setTimeout(() => restartAnim(b, 'pop'), k * 35); b.classList.toggle('on', on); }); },
@@ -2693,6 +2754,7 @@ const ACT = {
   addBean(){ openBeanForm({}); },
   bean(id){ openBeanDetail(id); },
   editBean(id){ const b = beanById(id); if(b) openBeanForm(b, id); },
+  finishFromDetail(id){ closeSheet(); setTimeout(() => finishBean(id), 250); },
   delBean(id, btn){ armDelete(btn, () => { remove('bean', id); closeSheet(); }); },
   beanRecipe(id){ beanRecipe(id); },
   beanRoast(id, btn){ changeBean(id, { roastLevel: btn.dataset.v, roastBy: 'you', roastFrom: '' }); },
