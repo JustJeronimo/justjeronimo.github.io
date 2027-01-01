@@ -484,6 +484,132 @@ with sync_playwright() as p:
     check('sign-in: not on the list', 'isn’t on the list' in txt and 'Database error' not in txt and 'error=' not in pg6.url, pg6.url)
     pg6.screenshot(path='/tmp/drawdown-signin.png')
     check('sign-in: no page errors', not errs6, '; '.join(errs6))
+
+    # 7. year review (v1.32): bar on Next cup 20 Dec – 31 Jan, Pour story built from your own brews, Journal row, share picture
+    WR_BEANS = [
+      ('bog', 'Bogalech', '', ['#ead7c8','#85756c','#564947','#26252a','#e6967b']), ('ste', "Stean's", 'Kivu', ['#b9b5a8','#e9e6d6','#b58849','#8c877b','#e5b976']),
+      ('var', 'VARIETAL Sa', 'Colombia', ['#dbc7ab','#8a4538','#070605','#f4ead8','#b66859']), ('sog', 'Sogongera Limited Edition', 'Rwanda', ['#d8d5c9','#aba79a','#984846','#cb7975','#e9a889']),
+      ('str', 'Strawberry, Blue, derry lam,', '', ['#f2f3ed','#bbb8ad','#3b352b','#8a8985','#5a5755']), ('hew', 'Hewa', 'Rwanda', ['#b9b9b4','#e9e4da','#997667','#dab679','#6a534a'])]
+    WR_BREWS = [
+      ("2026-11-17T22:48:09Z","str",15,250,"21",94,140,4,["fruity","balanced","sour","muddy"],"c40",""), ("2026-11-18T06:06:35Z","sog",15,250,"4.1",93,182,5,["sweet","balanced","chocolatey","sour"],"ode","Maybe a little bit too sour. Next time try 4 clicks"),
+      ("2026-11-18T07:51:50Z","str",15,250,"21",94,185,4,["chocolatey","juicy"],"c40",""), ("2026-11-19T06:29:12Z","ste",15,240,"4.1",94,215,3,["thin","astringent"],"ode","Not sure yet. When it cools down more it shows some flavour but it’s not there yet"),
+      ("2026-11-20T07:59:21Z","ste",15,240,"4.2",94,210,4,["balanced","sweet","fruity"],"ode","It’s good but not very special like the tasting notes that are on the bag"), ("2026-11-20T14:57:50Z","ste",15,240,"3.2",94,139,3,["bitter","muddy"],"ode","Ode at 3.2 is too much"),
+      ("2026-11-21T07:51:51Z","sog",15,240,"4",94,164,5,["sweet","fruity","floral","juicy"],"ode",""), ("2026-11-24T06:17:51Z","sog",15,240,"4",94,182,5,["sweet","balanced","fruity","floral","juicy","chocolatey"],"ode","Perfect"),
+      ("2026-12-01T06:19:42Z","ste",30,480,"4.1",94,344,4,["sweet","balanced","fruity","chocolatey","juicy"],"ode",""), ("2026-12-12T09:51:22Z","sog",15,240,"4",94,431,0,["thin"],"ode",""),
+      ("2026-12-20T08:17:53Z","hew",15,240,"4",96,215,4,["juicy","chocolatey"],"ode","Can’t quite taste the ripe pineapple aspect of it, but besides that it’s a decent cup of coffee"),
+      ("2026-12-21T06:22:13Z","hew",15,240,"4.2",94,201,5,["juicy","sweet","balanced"],"ode",""), ("2026-12-27T14:24:00Z","var",13,210,"5",92,191,2,["thin"],"ode","People possession website says it starts at 5 clicks at 92 degrees C")]
+    def wr_seed(brews=WR_BREWS, beans=WR_BEANS):
+        d = {"ode": {"id": "ode", "kind": "setup", "created": 1, "name": "V60 · Ode", "brewer": "Hario V60", "grinderId": "fellow-ode-2", "grinder": "Fellow Ode Gen 2"},
+             "c40": {"id": "c40", "kind": "setup", "created": 2, "name": "V60 · C40", "brewer": "Hario V60", "grinderId": "comandante-c40", "grinder": "Comandante C40"},
+             "prefs": {"id": "prefs", "kind": "prefs", "setupId": "ode", "plan": None}}
+        for i, (bid, name, origin, pal) in enumerate(beans): d['b_' + bid] = {"id": 'b_' + bid, "kind": "bean", "created": 10 + i, "name": name, "origin": origin, "process": "Washed", "palette": pal}
+        for i, (date, bid, dose, water, grind, temp, time, rating, tags, st, note) in enumerate(brews):
+            d[f'w{i}'] = {"id": f'w{i}', "kind": "brew", "date": date, "setupId": st, "beanId": 'b_' + bid if bid else None, "gid": {"ode": "fellow-ode-2", "c40": "comandante-c40", "x": "none"}.get(st),
+                          "dose": dose, "water": water, "grind": grind, "temp": temp, "time": time, "rating": rating, "tags": tags, "notes": note}
+        return d
+    def wr_page(when, seed=None, extra='', motion='no-preference'):
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, timezone_id='Europe/Amsterdam', reduced_motion=motion)
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.clock.set_fixed_time(when)
+        pg.add_init_script(f"if(location.protocol.startsWith('http') && !sessionStorage.getItem('seeded')){{ localStorage.setItem('brewlog-v1', JSON.stringify({json.dumps(seed or wr_seed())})); {extra} sessionStorage.setItem('seeded', '1'); }}")
+        pg.goto(URL); pg.wait_for_timeout(1000)
+        return pg, errs, ctx
+    pg7, errs7, ctx7 = wr_page('2027-01-01T10:00:00+01:00')
+    check('year: bar shows on 1 Jan', pg7.locator('.wr-bar').count() == 1 and 'Your 2026 in coffee' in pg7.inner_text('.wr-bar') and '13 CUPS' in pg7.inner_text('.wr-bar').upper(), pg7.inner_text('#view')[:120])
+    pg7.screenshot(path='/tmp/drawdown-year-bar.png')
+    ids = pg7.evaluate("(() => { const s = WR.stats(2026); return { cups: s.cups, bags: s.bags.length, top: s.bags[0].n, moves: s.moves, grinder: s.gr.g.id, fin: s.gr.finest.b.grind, flav: s.tagc[0][0], team: s.sour > s.bitter, origins: s.origins.length, mystery: s.mystery }; })()")
+    check('year: numbers from your brews', ids == {'cups': 13, 'bags': 5, 'top': 4, 'moves': 7, 'grinder': 'fellow-ode-2', 'fin': '3.2', 'flav': 'balanced', 'team': True, 'origins': 3, 'mystery': 1}, str(ids))
+    pg7.click('.wr-go'); pg7.wait_for_timeout(1400)
+    check('year: opens full screen on #year', pg7.locator('#wr:not([hidden]) .w-card.on').count() == 1 and location_hash(pg7) == '#year')
+    cards = pg7.evaluate('WR.player.ids')
+    check('year: every card has enough data', cards == ['intro','cups','time','quiz','top','type','clock','grind','ext','words','flavour','team','mosaic','pass','outro'], ','.join(cards))
+    check('year: intro', '2026,' in pg7.inner_text('#wr .w-cur') and pg7.locator('#wr canvas.w-beans').count() == 1)
+    pg7.screenshot(path='/tmp/drawdown-year-intro.png')
+    box = pg7.locator('#wr .w-st').bounding_box(); tap = lambda fx: pg7.mouse.click(box['x'] + box['width'] * fx, box['y'] + 700)
+    tap(.8); pg7.wait_for_timeout(1700)
+    check('year: tap right → next card, pours', pg7.evaluate('WR.player.i') == 1 and '13' in pg7.get_attribute('#wr .w-cur .w-odo', 'aria-label') and pg7.locator('#wr .w-card').count() == 1)
+    tap(.1); pg7.wait_for_timeout(1500)
+    check('year: tap left → back', pg7.evaluate('WR.player.i') == 0)
+    for _ in range(3): tap(.8); pg7.wait_for_timeout(70)
+    pg7.wait_for_timeout(1500)
+    check('year: fast taps never stack', pg7.evaluate('WR.player.i') == 3 and pg7.locator('#wr .w-card').count() == 1, str(pg7.evaluate('WR.player.i')))
+    pg7.wait_for_timeout(7800)
+    check('year: quiz waits for an answer', pg7.evaluate('WR.player.i') == 3)
+    opts = pg7.locator('#wr .w-qo').all_inner_texts()
+    check('year: quiz offers the winner and two that lost', len(opts) == 3 and any('Sogongera' in o for o in opts) and not any("Stean" in o for o in opts), str(opts))
+    pg7.locator('#wr .w-qo', has_text='Sogongera').click(); pg7.wait_for_timeout(700)
+    check('year: quiz answer knows about the tie', 'Obviously' in pg7.inner_text('#wr .w-quip') and 'Joint first' in pg7.inner_text('#wr .w-quip'), pg7.inner_text('#wr .w-quip'))
+    pg7.mouse.move(box['x'] + 200, box['y'] + 760); pg7.mouse.down(); pg7.wait_for_timeout(500)
+    held = pg7.evaluate("document.querySelector('#wr').classList.contains('w-paused')"); pg7.wait_for_timeout(4200)
+    check('year: hold pauses', held and pg7.evaluate('WR.player.i') == 3)
+    pg7.mouse.up(); pg7.wait_for_timeout(300)
+    shots, html7 = {}, {}
+    for n, name in [(7, 'grind'), (9, 'words'), (10, 'flavour'), (13, 'pass')]:
+        pg7.evaluate(f'WR.player.show({n}, 1)'); pg7.wait_for_timeout(2900); shots[name] = pg7.inner_text('#wr .w-cur'); html7[name] = pg7.evaluate("document.querySelector('#wr .w-cur').innerHTML")
+        pg7.screenshot(path=f'/tmp/drawdown-year-{name}.png')
+    check('year: grind chart pins your note to your Ode numbers', 'Ode at 3.2 is too much' in html7['grind'] and '>G4<' in html7['grind'] and '>G5<' in html7['grind'] and 'LAST CUP · G5' in html7['grind'])
+    check('year: grind card', '7 times' in shots['grind'], shots['grind'][:80])
+    check('year: your words', 'Perfect' in shots['words'] and '18 WORDS' in shots['words'].upper(), shots['words'][:120])
+    check('year: flavour of the year', 'Balanced.' in shots['flavour'] and '6 of 13 cups' in shots['flavour'], shots['flavour'][:80])
+    check('year: passport', 'Three origins' in shots['pass'] and 'RWANDA' in shots['pass'] and 'MYSTERY' in shots['pass'], shots['pass'][:120])
+    pg7.evaluate('WR.player.show(14, 1)'); pg7.wait_for_timeout(2600)
+    out = pg7.inner_text('#wr .w-cur')
+    check('year: the end, with your best cup', '13 cups. 5 bags. 3 origins.' in out and 'SOGONGERA' in out and 'Try something from Kenya.' in out, out[:160])
+    pg7.screenshot(path='/tmp/drawdown-year-outro.png')
+    pg7.wait_for_timeout(2500)
+    check('year: share picture ready', pg7.evaluate('WR.shareFile && WR.shareFile.type === "image/png" && WR.shareFile.size > 20000'), str(pg7.evaluate('WR.shareFile && WR.shareFile.size')))
+    pg7.evaluate("() => { window.__shared = null; navigator.canShare = d => !!(d && d.files && d.files.length); navigator.share = d => { window.__shared = { n: d.files.length, name: d.files[0].name, type: d.files[0].type }; return Promise.resolve(); }; }")
+    pg7.click('#wr [data-w=share]'); pg7.wait_for_timeout(300)
+    check('year: share opens the share sheet with the picture', pg7.evaluate('window.__shared') == {'n': 1, 'name': 'drawdown-2026.png', 'type': 'image/png'}, str(pg7.evaluate('window.__shared')))
+    png = pg7.evaluate("(async () => { const b = WR.shareFile; const r = new FileReader(); return await new Promise(res => { r.onload = () => res(r.result); r.readAsDataURL(b); }); })()")
+    import base64; open('/tmp/drawdown-year-share.png', 'wb').write(base64.b64decode(png.split(',', 1)[1]))
+    pg7.click('#wr [data-w=close]'); pg7.wait_for_timeout(1300)
+    check('year: close drains back to Next cup', pg7.evaluate('WR.isOpen') is False and location_hash(pg7) in ('', '#brew') and pg7.locator('.wr-bar').count() == 0, location_hash(pg7))
+    pg7.reload(); pg7.wait_for_timeout(1000)
+    check('year: watched → no bar after reopening the app', pg7.locator('.wr-bar').count() == 0)
+    pg7.evaluate('openJournal()'); pg7.wait_for_timeout(900)
+    pg7.screenshot(path='/tmp/drawdown-year-journal.png')
+    check('year: Journal keeps a Watch again row', 'Watch again' in pg7.inner_text('#jrv .wr-row') and 'Your 2026 in coffee' in pg7.inner_text('#jrv .wr-row'))
+    pg7.click('#jrv .wr-row'); pg7.wait_for_timeout(1300)
+    check('year: opens from the Journal', pg7.evaluate('WR.isOpen') and location_hash(pg7) == '#year')
+    pg7.go_back(); pg7.wait_for_timeout(1300)
+    check('year: back closes it and lands on the Journal', pg7.evaluate('WR.isOpen') is False and location_hash(pg7) == '#journal' and pg7.evaluate('J.to') == 1, location_hash(pg7))
+    check('year: no page errors', not errs7, '; '.join(errs7)); ctx7.close()
+    # hide the bar, it stays hidden
+    pg8, errs8, ctx8 = wr_page('2026-12-22T09:00:00+01:00', extra='')
+    check('year: bar shows from 20 Dec for this year', 'Your 2026 in coffee' in pg8.inner_text('.wr-bar'))
+    pg8.click('.wr-x'); pg8.wait_for_timeout(500)
+    check('year: hide folds the bar away', pg8.locator('.wr-bar').count() == 0)
+    pg8.reload(); pg8.wait_for_timeout(1000)
+    check('year: hidden stays hidden', pg8.locator('.wr-bar').count() == 0 and pg8.evaluate("JSON.parse(localStorage.getItem('drawdown-wrapped'))['2026']") == 'hidden')
+    check('year: no page errors (hide)', not errs8, '; '.join(errs8)); ctx8.close()
+    # outside the window, too few cups, a year with thin data
+    pg9, errs9, ctx9 = wr_page('2027-03-10T09:00:00+01:00')
+    check('year: no bar in March', pg9.locator('.wr-bar').count() == 0)
+    pg9.evaluate('openJournal()'); pg9.wait_for_timeout(900)
+    check('year: Journal row still there in March', pg9.locator('#jrv .wr-row').count() == 1); ctx9.close()
+    pg10, errs10, ctx10 = wr_page('2026-12-15T09:00:00+01:00')
+    check('year: no bar before 20 Dec', pg10.locator('.wr-bar').count() == 0)
+    pg10.evaluate('openJournal()'); pg10.wait_for_timeout(900)
+    check('year: no row for an unfinished year', pg10.locator('#jrv .wr-row').count() == 0); ctx10.close()
+    pg11, errs11, ctx11 = wr_page('2027-01-05T09:00:00+01:00', seed=wr_seed(WR_BREWS[:4]))
+    check('year: not with four cups', pg11.locator('.wr-bar').count() == 0); ctx11.close()
+    THIN = [("2026-03-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""), ("2026-05-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""),
+            ("2026-06-02T19:10:00Z", None, 0, 0, "", None, None, 0, [], "ode", ""), ("2026-09-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""), ("2026-10-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", "")]
+    pg12, errs12, ctx12 = wr_page('2027-01-02T09:00:00+01:00', seed=wr_seed(THIN, []))
+    pg12.click('.wr-go'); pg12.wait_for_timeout(1400); thin = pg12.evaluate('WR.player.ids')
+    check('year: thin year skips what it can’t show', thin == ['intro', 'cups', 'type', 'clock', 'mosaic', 'outro'], ','.join(thin))
+    for n in range(len(thin)): pg12.evaluate(f'WR.player.show({n}, 1)'); pg12.wait_for_timeout(500)
+    pg12.wait_for_timeout(1500)
+    check('year: thin year plays to the end', 'Watch again' in pg12.inner_text('#wr .w-cur') and '5 cups.' in pg12.inner_text('#wr .w-cur') and 'bags' not in pg12.inner_text('#wr .w-cur h3'), pg12.inner_text('#wr .w-cur')[:80])
+    check('year: no page errors (thin)', not errs12, '; '.join(errs12)); ctx12.close()
+    # #year straight from a link, reduced motion
+    pg13, errs13, ctx13 = wr_page('2027-01-03T09:00:00+01:00', motion='reduce')
+    pg13.goto('about:blank'); pg13.goto(URL + '#year'); pg13.wait_for_timeout(1400)
+    check('year: #year link opens it after loading', pg13.evaluate('WR.isOpen'))
+    pg13.click('#wr [data-w=close]'); pg13.wait_for_timeout(600)
+    check('year: close without history lands on Next cup', pg13.evaluate('WR.isOpen') is False and location_hash(pg13) == '#brew' and pg13.locator('.fl').count() == 1)
+    check('year: no page errors (link)', not errs13, '; '.join(errs13)); ctx13.close()
     b.close()
 httpd.shutdown()
 print('ALL PASS' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails))

@@ -610,6 +610,229 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .fl-opt,.fl-btn,.fl-edit,.fl-sh,.fl-links .link{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){.fl-body.rise{animation:flfade .2s ease-out both}.h-s.swap,.h-u.swap,.h-next.swap span:last-child{animation:none}}
 @keyframes flfade{from{opacity:0}to{opacity:1}}
+/* ---------- year review (v1.32, "Pour" from https://claude.ai/artifact/AaB417hz62e78mgn4jGpeS) ---------- */
+#wr{position:fixed;inset:0;z-index:40;background:#000;color:var(--label);overflow:hidden;touch-action:none;overscroll-behavior:contain;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;isolation:isolate;font-family:var(--font);letter-spacing:0;
+  --w-eo:cubic-bezier(.16,1,.3,1);--w-eq:cubic-bezier(.22,1,.36,1);
+  --w-spring:linear(0,.0266,.1022 3.2%,.3955 7.1%,.7386 11.6%,.8918 14.4%,1.0133 17.6%,1.0588 20.4%,1.0744 23.5%,1.0682 27%,1.0206 35.6%,.9968 43.8%,.9955 53%,1.0006 70%,1);
+  --lk:wUpBlur;--ld:1150ms;--fk:wBlur;--fd:1050ms}
+#wr[hidden]{display:none}
+#wr button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;border-radius:0;-webkit-appearance:none;appearance:none;letter-spacing:inherit}
+#wr .w-st{position:absolute;top:0;bottom:0;left:50%;width:100%;max-width:520px;transform:translateX(-50%);overflow:hidden}
+#wr .w-cards{position:absolute;inset:0}
+#wr .w-card{position:absolute;inset:0;background:#000;overflow:hidden}
+#wr .w-amb{position:absolute;inset:-25%;opacity:0;pointer-events:none;
+  background:radial-gradient(36% 28% at 28% 30%,var(--a),transparent 72%),radial-gradient(42% 32% at 76% 70%,var(--b),transparent 72%),radial-gradient(30% 24% at 62% 16%,var(--c),transparent 72%)}
+#wr .on .w-amb{animation:wAmbIn 1.6s var(--w-eo) both,wDrift 18s ease-in-out infinite alternate}
+@keyframes wAmbIn{from{opacity:0}to{opacity:.4}}
+@keyframes wDrift{from{transform:translate3d(-4%,-2%,0) rotate(0) scale(1)}to{transform:translate3d(4%,3%,0) rotate(8deg) scale(1.08)}}
+#wr .w-grain{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:.1;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+#wr.w-held .w-cur .w-in{transform:scale(.985);transition:transform .45s var(--w-eq)}
+#wr.w-paused .w-card,#wr.w-paused .w-card *{animation-play-state:paused!important}
+#wr .w-edgesvg{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:visible;width:100%;height:100%}
+#wr .w-edge{fill:none;stroke:var(--label);stroke-width:1.2;opacity:0}
+/* type */
+#wr .w-in{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 92px) 24px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;z-index:2}
+#wr .w-eye{font:400 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sec)}
+#wr .w-mega{font:italic 400 140px/.84 var(--serif);letter-spacing:-.03em;margin-top:18px}
+#wr .w-mega.w-intro{font-size:min(112px,27vw);line-height:.9;margin-top:auto}
+#wr .w-mega2{font:italic 400 74px/.92 var(--serif);letter-spacing:-.02em;margin-top:16px}
+#wr .w-mega3{font:italic 400 92px/.9 var(--serif);letter-spacing:-.02em}
+#wr .w-hl{font:italic 400 40px/1.04 var(--serif);letter-spacing:-.01em;margin-top:10px}
+#wr .w-body{font-size:16px;line-height:1.5;color:var(--sec);margin-top:16px;max-width:33ch}
+#wr .w-body b,#wr .w-xq b,#wr .w-quip b{font-weight:400;color:var(--label)}
+#wr .w-num{display:flex;align-items:baseline;gap:12px}
+#wr .w-unit{font:italic 400 34px var(--serif);color:var(--sec)}
+#wr .w-m{font-family:var(--mono)}
+/* choreography: the lead lines travel through a mask, support rises, decoration only fades */
+#wr .w-l{display:block;clip-path:inset(-.6em -.6em 0 -.6em);padding-bottom:.12em;margin-bottom:-.12em}
+#wr .w-l>span{display:inline-block;transform:translateY(115%)}
+#wr .on .w-l>span{animation:var(--lk) var(--ld) var(--w-eo) var(--dl,0ms) both}
+#wr .w-f,#wr .w-d{opacity:0}
+#wr .on .w-f{animation:var(--fk) var(--fd) var(--w-eo) var(--dl,0ms) both}
+#wr .on .w-d{animation:wDecIn 900ms ease-out var(--dl,0ms) both}
+@keyframes wDecIn{from{opacity:0}to{opacity:1}}
+@keyframes wUpBlur{from{transform:translateY(115%);filter:blur(8px)}to{transform:none;filter:blur(0)}}
+@keyframes wBlur{from{opacity:0;transform:translateY(16px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes wRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wPop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+/* odometer */
+#wr .w-odo{display:inline-flex;align-items:flex-start;line-height:1}
+#wr .w-card:not(.on) .w-odo{visibility:hidden}
+#wr .w-oc{display:inline-block;height:1em;clip-path:inset(-.02em -.4em)}
+#wr .w-os{display:flex;flex-direction:column}
+#wr .w-os span{display:block;height:1em;line-height:1}
+#wr .w-op{display:inline-block;line-height:1}
+/* chrome */
+#wr .w-chrome{position:absolute;left:0;right:0;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;transition:opacity .35s var(--w-eo)}
+#wr.w-held .w-chrome{opacity:0}
+#wr .w-bars{display:flex;gap:3px}
+#wr .w-bars i{flex:1;height:2px;background:rgba(244,242,236,.2);overflow:hidden}
+#wr .w-bars b{display:block;height:100%;background:var(--label);transform:scaleX(0);transform-origin:0 50%}
+#wr .w-row{display:flex;align-items:center;gap:10px;margin-top:6px;padding:0 0 0 2px}
+#wr .w-ct{font:400 11px var(--mono);letter-spacing:.1em;color:var(--sec);flex:1}
+#wr .w-ct b{color:var(--label);font-weight:400;display:inline-block}
+#wr .w-x{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px}
+#wr .w-x svg{width:18px;height:18px;stroke:var(--label);stroke-width:1.5;fill:none}
+/* intro */
+#wr .w-beans{position:absolute;left:0;top:0;width:100%;height:66%;z-index:1;pointer-events:none}
+/* facts */
+#wr .w-facts{margin-top:auto;border-top:1px solid var(--sep)}
+#wr .w-fact{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--sep)}
+#wr .w-fl{font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sec);align-self:center}
+#wr .w-fv{font:italic 400 30px/1 var(--serif);text-align:right}
+#wr .w-fq{grid-column:1/-1;font-size:14px;color:var(--sec)}
+#wr .w-fact.w-water .w-fv{color:var(--water)}
+/* quiz */
+#wr .w-quiz{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+#wr .w-qo{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;min-height:66px;padding:0 16px;border:1.5px solid var(--sep);text-align:left;overflow:hidden;transition:border-color .3s,opacity .5s,transform .1s ease-out}
+#wr .w-qo:active{transform:scale(.98)}
+#wr .w-qo::before{content:"";position:absolute;inset:0;background:var(--label);transform:scaleX(0);transform-origin:0 50%;transition:transform .8s var(--w-eo);z-index:-1}
+#wr .w-qo.right{border-color:var(--label);color:#000}
+#wr .w-qo.right::before{transform:none}
+#wr .w-qo.wrong{opacity:.45}
+#wr .w-qo.wrong .w-qn{text-decoration:line-through;text-decoration-thickness:1px}
+#wr .w-qo.dim{opacity:.3}
+#wr .w-qn{flex:1;font:italic 400 23px/1.1 var(--serif)}
+#wr .w-qc{font:400 12px var(--mono);opacity:0;transition:opacity .4s .35s}
+#wr .w-answered .w-qc{opacity:1}
+#wr .w-quip{min-height:50px;opacity:0}
+#wr .w-quip.show{animation:var(--fk) var(--fd) var(--w-eo) .25s both}
+#wr .w-sw{display:flex;width:40px;height:40px;flex:none}
+#wr .w-sw i{flex:1}
+/* top five */
+#wr .w-top{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--sep)}
+#wr .w-top li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--sep)}
+#wr .w-rk{font:400 11px var(--mono);color:var(--sec);width:20px;flex:none}
+#wr .w-tn{flex:1;min-width:0;font:italic 400 22px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wr .w-tc{font:400 13px var(--mono);flex:none}
+#wr .w-top li.first .w-tn{font-size:32px;white-space:normal}
+#wr .w-top li.first .w-sw{width:64px;height:64px}
+#wr .w-top li.first .w-sw i{transform:scaleY(0);transform-origin:50% 100%}
+#wr .on .w-top li.first .w-sw i{animation:wGy 900ms var(--w-eo) var(--dl2) both}
+@keyframes wGy{to{transform:none}}
+/* brew type */
+#wr .w-traits{margin-top:auto;display:flex;flex-direction:column;gap:13px}
+#wr .w-trait{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:5px 14px}
+#wr .w-tl{font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sec)}
+#wr .w-tbar{height:6px;background:var(--grp3);position:relative;overflow:hidden}
+#wr .w-tbar b{position:absolute;inset:0;background:var(--label);transform:scaleX(0);transform-origin:0 50%}
+#wr .on .w-tbar b{animation:wGrow 1300ms var(--w-eo) var(--dl2) both}
+@keyframes wGrow{from{transform:scaleX(0)}to{transform:scaleX(var(--v))}}
+#wr .w-tv{grid-column:2;font-size:13px;color:var(--sec)}
+/* coffee clock */
+#wr .w-spiral{margin:12px auto 0;width:100%;max-width:330px}
+#wr .w-spiral svg{display:block;width:100%;height:auto;overflow:visible}
+#wr .w-sd{transform-box:fill-box;transform-origin:center;opacity:0}
+#wr .on .w-sd{animation:wPop 650ms var(--w-spring) var(--dl) both}
+#wr .w-sg{stroke:#2a2a2a;fill:none}
+#wr .w-stk{stroke:#3a3a3a}
+#wr .w-slab{font:400 9px var(--mono);fill:#8c8c8c;letter-spacing:.08em}
+#wr .w-smark{fill:none;stroke:var(--label);stroke-width:1.2;opacity:0}
+#wr .on .w-smark{animation:wDecIn .6s ease-out var(--dl) both}
+#wr .w-scap{font:400 9px var(--mono);letter-spacing:.1em;color:var(--ter);text-align:center;margin-top:8px;text-transform:uppercase}
+/* grind */
+#wr .w-gchart{margin-top:22px}
+#wr .w-gchart svg{width:100%;height:auto;display:block;overflow:visible}
+#wr .w-gline{fill:none;stroke:var(--label);stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#wr .on .w-gline{animation:wDraw 1900ms var(--w-eq) var(--dl) both}
+@keyframes wDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#wr .w-gdot,#wr .w-gann,#wr .w-gpt,#wr .w-glead{opacity:0}
+#wr .w-gdot,#wr .w-gpt{transform-box:fill-box;transform-origin:center}
+#wr .on .w-gdot{animation:wPop 600ms var(--w-spring) var(--dl) both}
+#wr .on .w-gpt{animation:wPop 500ms var(--w-spring) var(--dl) both}
+#wr .on .w-gann{animation:wRise .8s var(--w-eo) var(--dl) both}
+#wr .w-glead{stroke:#8c8c8c;stroke-width:1;stroke-dasharray:2 3}
+#wr .on .w-glead{animation:wDecIn .6s ease-out var(--dl) both}
+#wr .w-ggrid{stroke:#1e1e1e;stroke-width:1}
+#wr .w-gax{font:400 8.5px var(--mono);fill:#5e5e5e;letter-spacing:.1em}
+#wr .w-gq{font:italic 400 18px var(--serif);fill:var(--label)}
+#wr .w-gt{font:400 9px var(--mono);fill:#8c8c8c;letter-spacing:.08em}
+/* fastest, slowest */
+#wr .w-ext{margin-top:16px;display:flex;flex-direction:column;flex:1}
+#wr .w-ext>div{flex:1;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--sep);padding:8px 0}
+#wr .w-ext>div:first-child{border-top:1px solid var(--sep)}
+#wr .w-xq{font-size:16px;color:var(--sec);margin-top:10px;line-height:1.45}
+#wr .w-xd{display:block;font:400 10px var(--mono);letter-spacing:.1em;color:var(--ter);margin-top:6px;text-transform:uppercase}
+/* in your own words */
+#wr .w-q1{font:italic 400 96px/.95 var(--serif);margin:26px 0 0}
+#wr .w-q2{font:italic 400 26px/1.22 var(--serif);margin:auto 0 0}
+#wr .w-qm{font:400 10px var(--mono);letter-spacing:.1em;color:var(--sec);margin-top:12px;text-transform:uppercase}
+#wr .w-w{display:inline-block;opacity:0}
+#wr .on .w-w{animation:var(--fk) 850ms var(--w-eo) var(--dl) both}
+/* flavour */
+#wr .w-chips{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+#wr .w-chip{display:flex;align-items:baseline;gap:9px;border:1.5px solid var(--sep);padding:9px 12px 8px;opacity:0}
+#wr .on .w-chip{animation:var(--fk) 800ms var(--w-eo) var(--dl) both}
+#wr .w-chip .cw{font:italic 400 var(--fs,18px)/1 var(--serif)}
+#wr .w-chip .cc{font:400 11px var(--mono);color:var(--sec)}
+/* sour or bitter */
+#wr .w-tug{margin-top:32px}
+#wr .w-tlr{display:flex;justify-content:space-between;font:400 11px var(--mono);letter-spacing:.1em;color:var(--sec)}
+#wr .w-tt{position:relative;height:12px;background:var(--grp3);margin:12px 0}
+#wr .w-ts,#wr .w-tb{position:absolute;top:0;bottom:0;transform:scaleX(0)}
+#wr .w-ts{left:0;width:calc(var(--k)*100%);background:#c8b262;transform-origin:0 50%}
+#wr .w-tb{right:0;width:calc((1 - var(--k))*100%);background:#7c4b3b;transform-origin:100% 50%}
+#wr .on .w-ts,#wr .on .w-tb{animation:wGx 1300ms var(--w-eo) var(--dl2) both}
+@keyframes wGx{to{transform:none}}
+#wr .w-knot{position:absolute;top:50%;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:var(--label)}
+#wr .on .w-knot{animation:wKnot 1500ms var(--w-spring) var(--dl2) both}
+@keyframes wKnot{from{left:50%}to{left:calc(var(--k)*100%)}}
+/* year in colour */
+#wr .w-mos{margin-top:18px;display:grid;grid-template-columns:repeat(19,1fr);gap:3px}
+#wr .w-mos i{display:block;aspect-ratio:1;background:#161616;opacity:0}
+#wr .on .w-mos i{animation:wDecIn .5s ease-out .1s both}
+#wr .w-mos i.f{background:var(--c)}
+#wr .on .w-mos i.f{animation:wFly 1050ms var(--w-eo) var(--dl) both}
+@keyframes wFly{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3)}to{opacity:1;transform:none}}
+/* passport */
+#wr .w-stamps{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+#wr .w-stamp{position:relative;border:2px solid var(--c);color:var(--c);padding:11px 11px 10px;transform:rotate(var(--r));opacity:0}
+#wr .w-stamp::after{content:"";position:absolute;inset:3px;border:1px solid var(--c);opacity:.55;pointer-events:none}
+#wr .w-stamp .sc{display:block;font:400 14px/1.15 var(--mono);letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:26px}
+#wr .w-stamp .sn{display:block;font:400 10px var(--mono);letter-spacing:.1em;margin-top:7px;opacity:.85}
+#wr .w-stamp .sy{position:absolute;right:9px;bottom:6px;font:italic 400 18px var(--serif);opacity:.8}
+#wr .on .w-stamp{animation:wThud 700ms var(--w-spring) var(--dl) both}
+@keyframes wThud{from{opacity:0;transform:rotate(calc(var(--r) + 12deg)) scale(1.9);filter:blur(5px)}35%{opacity:1;filter:blur(0)}to{opacity:1;transform:rotate(var(--r)) scale(1)}}
+/* the end */
+#wr .w-label{background:var(--label);color:#000;margin-top:16px}
+#wr .w-tones{display:flex;height:92px}
+#wr .w-tones i{flex:1;transform:scaleY(0);transform-origin:50% 100%}
+#wr .on .w-tones i{animation:wGy 1000ms var(--w-eo) var(--dl) both}
+#wr .w-label h3{font:italic 400 33px/1.05 var(--serif);padding:15px 16px 8px;margin:0}
+#wr .w-label p{font:400 10.5px/1.55 var(--mono);letter-spacing:.04em;padding:0 16px 15px;margin:0;color:#333}
+#wr .w-rx{margin-top:20px}
+#wr .w-rxl{display:flex;gap:12px;font-size:15px;line-height:1.4;padding:10px 0;border-bottom:1px solid var(--sep)}
+#wr .w-rxl .w-m{font-size:11px;color:var(--sec);padding-top:3px}
+#wr .w-end{margin-top:auto;display:flex;flex-direction:column;gap:6px;align-items:center}
+#wr .w-btn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;background:var(--label);color:#000;font-size:13px;letter-spacing:.08em;text-transform:uppercase;transition:transform .1s ease-out}
+#wr .w-btn:active{transform:scale(.97)}
+#wr .w-link{font-size:14px;color:var(--sec);text-decoration:underline;text-underline-offset:4px;padding:10px}
+/* the bar on Next cup and the row in the Journal */
+.wr-bar{display:grid;grid-template-rows:1fr;margin:2px 0 18px;transition:grid-template-rows .3s var(--ease),opacity .22s ease-out,margin .3s var(--ease)}
+.wr-bar>div{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr auto;border:1.5px solid var(--label)}
+.wr-bar.wr-gone{grid-template-rows:0fr;opacity:0;margin:0}
+.wr-go,.wr-row{display:flex;align-items:center;gap:14px;min-width:0;padding:12px 0 12px 12px;text-align:left;background:none;border:0;color:var(--label)}
+.wr-go:active,.wr-row:active{opacity:.6;transition:opacity .06s}
+.wr-tones{display:flex;width:44px;height:44px;flex:none}
+.wr-tones i{flex:1}
+.wr-bar.wr-in .wr-tones i{animation:wGy 900ms cubic-bezier(.16,1,.3,1) var(--dl) both;transform-origin:50% 100%;transform:scaleY(0)}
+.wr-txt{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.wr-t{font:italic 400 24px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-row .wr-t{font-size:22px}
+.wr-s{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-w{font-size:15px;text-decoration:underline;text-underline-offset:4px;padding-right:2px;white-space:nowrap;flex:none}
+.wr-x{width:48px;display:grid;place-items:center;background:none;border:0;color:var(--sec)}
+.wr-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none}
+.wr-row{width:100%;padding:14px 0;margin:0 0 14px;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep)}
+body.wr-up #view,body.wr-up #hdr,body.wr-up #jr,body.wr-up #dock{pointer-events:none}
+@media (prefers-reduced-motion: reduce){
+  #wr .w-l>span{transform:none}
+  #wr .on .w-l>span,#wr .on .w-f,#wr .on .w-w,#wr .w-quip.show,#wr .on .w-mos i.f,#wr .on .w-stamp,#wr .on .w-sd,#wr .on .w-chip{animation:wDecIn 300ms both}
+  #wr .on .w-amb{animation:wAmbIn .3s both}
+  .wr-bar.wr-in .wr-tones i{animation:none;transform:none}
+}
 </style>
 </head>
 <body>
@@ -629,6 +852,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
   <div class="sheet-head"><button class="link" id="sheet-close">Close</button><h2 id="sheet-title"></h2><button class="link" id="sheet-save" type="submit" hidden>Save</button></div></div>
   <div id="sheet-body"></div>
 </section>
+<div id="wr" hidden data-noswipe role="dialog" aria-modal="true" aria-label="Your year in coffee"></div>
 
 <script>
 /* ---------- helpers ---------- */
@@ -677,7 +901,7 @@ function ingest(docs){
   S.brews.sort((a,b) => (b.date||'').localeCompare(a.date||''));
   S.beans.sort((a,b) => (b.created||0) - (a.created||0));
   S.setups.sort((a,b) => (a.created||0) - (b.created||0));
-  const first = !loaded; loaded = true; render(); if(first){ animateEnter(); setTimeout(backfillPalettes, 800); }
+  const first = !loaded; loaded = true; render(); if(first){ animateEnter(); setTimeout(backfillPalettes, 800); WR.onLoad(); }
 }
 function allDocs(){ return [...S.setups, ...S.beans, ...S.brews, S.prefs]; }
 function localStore(){
@@ -908,7 +1132,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.31 · 1 Jan 2027';
+const APP_VERSION = '1.32 · 1 Jan 2027';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -1589,7 +1813,7 @@ function viewBrew(){
   ];
   const titles = ['Beans', 'Gear', 'Recipe', 'Brew', 'Taste'];
   const body = i => [stepBeans, stepGear, stepRecipe, stepBrew, stepTaste][i](p, st, g, bean);
-  return `${bootNote ? `<div class="err">${esc(bootNote)}</div>` : ''}
+  return `${bootNote ? `<div class="err">${esc(bootNote)}</div>` : ''}${WR.barHTML()}
   <div class="fl-eyebrow pg-eye">${T.run ? 'Now brewing' : 'Brew ' + String(S.brews.length + 1).padStart(4, '0')}</div>
   <div class="fl">${titles.map((t, i) => {
     const on = i === act, done = !on && sum[i];
@@ -1776,7 +2000,7 @@ function journalBody(){
 function viewJournal(){
   const rated = S.brews.filter(b => b.rating);
   const avg = rated.length ? (rated.reduce((a,b) => a + b.rating, 0) / rated.length).toFixed(1) : '–';
-  return `<div class="fl-eyebrow pg-eye">${S.brews.length} brew${S.brews.length === 1 ? '' : 's'} · ${(n => n + ' bean' + (n === 1 ? '' : 's'))(new Set(S.brews.map(b => b.beanId).filter(Boolean)).size)}</div>
+  return `<div class="fl-eyebrow pg-eye">${S.brews.length} brew${S.brews.length === 1 ? '' : 's'} · ${(n => n + ' bean' + (n === 1 ? '' : 's'))(new Set(S.brews.map(b => b.beanId).filter(Boolean)).size)}</div>${WR.rowHTML()}
   <div class="seg seg3" data-on="${jseg}" role="tablist"><span class="seg-thumb" aria-hidden="true"></span><button role="tab" aria-selected="${jseg === 'all'}" data-act="seg" data-id="all">All</button><button role="tab" aria-selected="${jseg === 'top'}" data-act="seg" data-id="top">Top rated</button><button role="tab" aria-selected="${jseg === 'cal'}" data-act="seg" data-id="cal">Calendar</button></div>
   <div class="grp stats"><div><b>${S.brews.length}</b><span>Brews</span></div><div><b>${avg}</b><span>Avg rating</span></div><div><b>${S.beans.length}</b><span>Beans</span></div></div>
   <div id="jbody">${journalBody()}</div>`;
@@ -1800,6 +2024,8 @@ function animateEnter(){
 }
 function route(){
   const h = location.hash.slice(1);
+  if(h === 'year'){ WR.route(); return; }
+  if(WR.isOpen) WR.close();
   if(h === 'beans' || h === 'gear'){ flow.step = h === 'beans' ? 0 : 1; history.replaceState(null, '', '#brew'); }
   tab = 'brew';
   if(h === 'journal'){ if(J.to !== 1) openJournal(); return; }
@@ -1927,7 +2153,7 @@ function closeJournal(opts, fb){ jGo(0, opts, fb); jHash(0); }
   };
   addEventListener('pointerup', e => release(e, false), true);
   addEventListener('pointercancel', e => release(e, true), true);
-  addEventListener('keydown', e => { if(e.target.closest && e.target.closest('input,textarea,select') || document.body.classList.contains('sheet-up')) return;
+  addEventListener('keydown', e => { if(e.target.closest && e.target.closest('input,textarea,select') || document.body.classList.contains('sheet-up') || document.body.classList.contains('wr-up')) return;
     if(e.key === 'ArrowRight' && J.to === 0) pick(1); else if(e.key === 'ArrowLeft' && J.to === 1) pick(0); });
   jMeasure(); jSel(); paintJournal();
 })();
@@ -2693,6 +2919,8 @@ function armDelete(btn, fn){
   setTimeout(() => { if(btn.isConnected){ delete btn.dataset.armed; t.textContent = old; } }, 3000);
 }
 const ACT = {
+  wrOpen(id){ WR.start(id); },
+  wrHide(id, btn){ WR.hide(+id, btn); },
   timerToggle(){
     if(T.run) stopTimer(false);
     else { T.start = Date.now(); T.run = true; document.body.classList.add('timing'); T.raf = requestAnimationFrame(loop); }
@@ -2787,6 +3015,512 @@ document.addEventListener('click', e => {
 });
 $('#cam').addEventListener('change', e => { const f = e.target.files?.[0]; if(f) onPhoto(f); });
 $('#pick').addEventListener('change', e => { const f = e.target.files?.[0]; if(f) onPhoto(f); });
+
+/* ---------- year review (v1.32, "Pour" from https://claude.ai/artifact/AaB417hz62e78mgn4jGpeS) ----------
+   Your year in coffee as a story of cards, built on this phone from your own brews (account or not). A card that
+   hasn't got enough data is left out. Next cup shows a bar from 20 Dec to the end of January until you watch it or
+   hide it; the Journal keeps a row to watch it again. Opening fills the screen like a cup, each card drains away to
+   the next (back fills it up), closing drains the whole thing. Tap right = next, left = back, hold = pause. */
+const WR = (() => {
+  const MIN = 5, KEY = 'drawdown-wrapped', CARD_MS = 7000;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTHS_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+  const word = n => n <= 12 ? WORDS[n] : String(n), cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  const pad2 = n => String(n).padStart(2, '0'), mmss = s => `${Math.floor(s / 60)}:${pad2(s % 60)}`, hhmm = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const dd = d => `${d.getDate()} ${MON[d.getMonth()].toUpperCase()}`, dkey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const he = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const GREYS = ['#8c8c8c', '#5e5e5e', '#3a3a3a', '#b4b2ac'];
+  function rng(seed){ return () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; }
+  function hsl(hex){ const n = parseInt(String(hex).slice(1), 16) || 0, r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; return { s: mx === mn ? 0 : l > .5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn), l }; }
+  const score = h => { const { s, l } = hsl(h); return s * .9 + .4 - Math.abs(l - .6) * 1.1; };
+  const vivid = p => [...p].sort((a, b) => score(b) - score(a))[0];
+  const mixHex = (h, t, k) => { const a = parseInt(h.slice(1), 16), b = parseInt(t.slice(1), 16), c = i => Math.round(((a >> i) & 255) * (1 - k) + ((b >> i) & 255) * k);
+    return `rgb(${c(16)},${c(8)},${c(0)})`; };
+  const palOf = bean => bean && Array.isArray(bean.palette) && bean.palette.length ? bean.palette : GREYS;
+
+  /* ---------- which year, and whether to show it ---------- */
+  const seen = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } };
+  const mark = (y, how) => { const s = seen(); s[y] = how; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+  const yearOfBrew = b => b.date ? new Date(b.date).getFullYear() : null;
+  const brewsIn = y => S.brews.filter(b => yearOfBrew(b) === y);
+  const live = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 20;
+  function barYear(now = new Date()){                         // the bar: 20 Dec – 31 Jan, once per year until watched or hidden
+    const y = live(now) ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
+    return y != null && !seen()[y] && brewsIn(y).length >= MIN ? y : null;
+  }
+  function latest(now = new Date()){                          // the Journal row: the newest finished year (or this one from 20 Dec)
+    const cur = now.getFullYear(), ys = [...new Set(S.brews.map(yearOfBrew).filter(Boolean))].sort((a, b) => b - a);
+    return ys.find(y => (y < cur || (y === cur && live(now))) && brewsIn(y).length >= MIN) ?? null;
+  }
+  function mini(y){ const B = brewsIn(y), c = new Map(); B.forEach(b => b.beanId && c.set(b.beanId, (c.get(b.beanId) || 0) + 1));
+    const tones = [...c].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => vivid(palOf(beanById(id))));
+    while(tones.length < 4) tones.push(GREYS[tones.length]); return { n: B.length, tones }; }
+  const toneHTML = t => t.map((c, i) => `<i style="background:${c};--dl:${120 + i * 70}ms"></i>`).join('');
+  const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  let barAnimated = false;
+  function barHTML(){
+    if(T.run) return ''; const y = barYear(); if(y == null) return '';
+    const m = mini(y), anim = !barAnimated; barAnimated = true;
+    return `<div class="wr-bar${anim ? ' wr-in' : ''}"><div><button class="wr-go" data-act="wrOpen" data-id="${y}"><span class="wr-tones">${toneHTML(m.tones)}</span>
+      <span class="wr-txt"><span class="wr-t">Your ${y} in coffee</span><span class="wr-s">${m.n} cups · tap to watch</span></span></button>
+      <button class="wr-x" data-act="wrHide" data-id="${y}" aria-label="Hide your ${y} in coffee">${X_ICON}</button></div></div>`;
+  }
+  function rowHTML(){
+    const y = latest(); if(y == null) return ''; const m = mini(y), s = seen()[y];
+    return `<button class="wr-row" data-act="wrOpen" data-id="${y}"><span class="wr-tones">${toneHTML(m.tones)}</span>
+      <span class="wr-txt"><span class="wr-t">Your ${y} in coffee</span><span class="wr-s">${m.n} cups${s ? '' : ' · new'}</span></span><span class="wr-w">${s ? 'Watch again' : 'Watch'}</span></button>`;
+  }
+  function hide(y, btn){
+    mark(y, 'hidden'); const bar = btn && btn.closest('.wr-bar'); if(!bar) return render();
+    bar.classList.add('wr-gone'); setTimeout(() => bar.remove(), 320);
+  }
+
+  /* ---------- the numbers ---------- */
+  const NOBEAN = { id:'-', name:'No beans picked', origin:'', palette: GREYS };
+  function stats(y){
+    const B = brewsIn(y).map(b => { const st = setupById(b.setupId), g = (b.gid && GMAP[b.gid]) || grinderOf(st) || null;
+      return { d: new Date(b.date), bean: beanById(b.beanId) || NOBEAN, dose: +b.dose || 0, water: +b.water || 0, grind: b.grind ?? '', temp: b.temp, time: +b.time || 0,
+        rating: +b.rating || 0, tags: Array.isArray(b.tags) ? b.tags : [], note: String(b.notes || '').trim(), g }; }).sort((a, b) => a.d - b.d);
+    if(!B.length) return null;
+    const count = arr => { const m = new Map(); arr.forEach(k => m.set(k, (m.get(k) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
+    const cups = B.length, avg = a => a.length ? a.reduce((s, b) => s + b.rating, 0) / a.length : 0;
+    const days = [...new Set(B.map(b => dkey(b.d)))].sort();
+    let streak = 0, run = 0, prev = null;
+    days.forEach(k => { const t = new Date(k + 'T12:00').getTime(); run = prev != null && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; streak = Math.max(streak, run); prev = t; });
+    const tod = b => b.d.getHours() * 60 + b.d.getMinutes();
+    const real = B.filter(b => b.bean !== NOBEAN), byId = new Map(real.map(b => [b.bean.id, b.bean]));
+    const bags = count(real.map(b => b.bean.id)).map(([id, n]) => ({ bean: byId.get(id), n }));
+    // grind: the grinder you used most (with a setting it understands), every cup as its place on that dial
+    const per = new Map(); B.forEach(b => { if(!b.g || b.g.kind === 'text') return; const i = gIdx(b.g, b.grind); if(i == null) return;
+      if(!per.has(b.g.id)) per.set(b.g.id, []); per.get(b.g.id).push({ b, i }); });
+    let gr = null; for(const [id, arr] of per) if(!gr || arr.length > gr.pts.length) gr = { g: GMAP[id] || arr[0].b.g, pts: arr };
+    let moves = 0; for(const arr of per.values()) arr.forEach((p, k) => { if(k && p.i !== arr[k - 1].i) moves++; });
+    if(gr){ const P = gr.pts, noted = P.filter(p => p.b.note), lo = P.reduce((m, p) => p.i < m.i ? p : m), nlo = noted.length ? noted.reduce((m, p) => p.i < m.i ? p : m) : null;
+      gr.finest = nlo && nlo.i <= lo.i ? nlo : lo; }
+    const rated = B.filter(b => b.rating), half = Math.floor(rated.length / 2);
+    const timed = B.filter(b => b.time > 60), notes = B.filter(b => b.note), wc = s => s.split(/\s+/).length;
+    const tagc = count(B.flatMap(b => b.tags)), tagN = t => (tagc.find(x => x[0] === t) || [0, 0])[1];
+    const origins = count(real.filter(b => b.bean.origin).map(b => b.bean.origin.trim()));
+    const mystery = new Set(real.filter(b => !b.bean.origin).map(b => b.bean.id)).size;
+    const best = rated.length ? [...rated].sort((a, b) => b.rating - a.rating || (b.note ? 1 : 0) - (a.note ? 1 : 0) || b.d - a.d)[0] : B[B.length - 1];
+    const dayCol = {}; B.forEach(b => { const k = dkey(b.d); if(!dayCol[k]) dayCol[k] = vivid(palOf(b.bean)); });
+    const early = B.filter(b => b.d.getHours() < 9).length / cups, cupsPerBag = bags.length ? real.length / bags.length : 0, movesPerCup = moves / cups;
+    const sour = tagN('sour'), bitter = tagN('bitter'), weeks = Math.max(1, (B[cups - 1].d - B[0].d) / 6048e5);
+    const type = early >= .55 && movesPerCup >= .12 ? ['The Dawn', 'Dialler.', 'Up before the sun and already fiddling with the grinder. No setting is safe from you.']
+      : movesPerCup < .08 && cupsPerBag >= 18 ? ['Creature', 'of Habit.', 'Same bag, same grind, same time. If it works, why touch it.']
+      : bags.length >= 10 ? ['The Bean', 'Hopper.', `${cap(word(bags.length))} bags in a year. You don’t have a favourite, you have a rotation.`]
+      : early >= .55 ? ['The Early', 'Pourer.', 'Most of your cups happened before nine. The kettle knows your alarm.']
+      : movesPerCup >= .2 ? ['The', 'Tinkerer.', 'Never the same cup twice. Every brew is an experiment.']
+      : ['The', 'Perfectionist.', 'You rate harder than anyone we know. A ★5 from you means something.'];
+    const missing = ['Kenya', 'Ethiopia', 'Panama', 'Burundi', 'Yemen', 'Colombia'].find(o => !origins.some(x => x[0].toLowerCase() === o.toLowerCase()));
+    const start = new Date(B[0].d.getFullYear(), B[0].d.getMonth(), B[0].d.getDate());
+    const count0 = count(B.map(b => b.d.getMonth()))[0];
+    return { y, B, cups, days: days.length, streak, bags, moves, gr, best, dayCol, early, cupsPerBag, sour, bitter, origins, mystery, tagc, type, weeks, start,
+      since: Math.round((new Date(y + 1, 0, 1) - start) / 864e5), notes,
+      grams: B.reduce((s, b) => s + b.dose, 0), litres: B.reduce((s, b) => s + b.water, 0) / 1000, minutes: Math.round(B.reduce((s, b) => s + b.time, 0) / 60),
+      busiest: { month: MONTHS_L[count0[0]], n: count0[1] }, hour: count(B.map(b => b.d.getHours()))[0][0],
+      earliest: B.reduce((m, b) => tod(b) < tod(m) ? b : m), latest: B.reduce((m, b) => tod(b) > tod(m) ? b : m),
+      first: avg(rated.slice(0, half)), last: avg(rated.slice(half)), avgAll: avg(rated), rated: rated.length,
+      fastest: timed.length ? timed.reduce((m, b) => b.time < m.time ? b : m) : null, slowest: timed.length ? timed.reduce((m, b) => b.time > m.time ? b : m) : null,
+      shortest: notes.length ? notes.reduce((m, b) => wc(b.note) < wc(m.note) ? b : m) : null, longest: notes.length ? notes.reduce((m, b) => wc(b.note) > wc(m.note) ? b : m) : null, wc,
+      mix: bags.slice(0, 6).map(x => vivid(palOf(x.bean))).concat(bags.length ? [] : [GREYS[0]]),
+      rx: [missing ? `Try something from ${missing}.` : 'Try a Geisha. Just once.',
+        sour >= bitter ? 'Sour cup? One click finer. You know this.' : 'Bitter cup? One click coarser. You know this.',
+        early >= .5 ? 'Sleep in once. The beans will wait.' : 'Brew one before nine. It’s nice out there.'] };
+  }
+
+  /* ---------- markup ---------- */
+  const STEP = 125;
+  const D = i => i <= 0 ? 0 : Math.round(STEP * (1 - Math.pow(.82, i)) / .18);    // gaps that shrink: a wave, not a metronome
+  const ln = (t, i) => `<span class="w-l" style="--dl:${D(i)}ms"><span>${t}</span></span>`;
+  const fd = (cls, i, inner, tag = 'div') => `<${tag} class="${cls} w-f" style="--dl:${D(i)}ms">${inner}</${tag}>`;
+  const eye = t => `<p class="w-eye w-d">${t}</p>`;
+  const amb = c => `<div class="w-amb" style="--a:${c[0] || GREYS[0]};--b:${c[1] || c[0] || GREYS[1]};--c:${c[2] || c[0] || GREYS[2]}"></div>`;
+  const sw = p => `<span class="w-sw">${p.map(c => `<i style="background:${c}"></i>`).join('')}</span>`;
+  const DIG = Array.from({ length: 40 }, (_, i) => `<span>${i % 10}</span>`).join('');
+  const odo = s => `<span class="w-odo" aria-label="${s}">${[...s].map(ch => /\d/.test(ch) ? `<span class="w-oc" data-d="${ch}"><span class="w-os">${DIG}</span></span>` : `<span class="w-op">${he(ch)}</span>`).join('')}</span>`;
+  const fact = (i, label, value, quip, cls = '') => `<div class="w-fact ${cls} w-f" style="--dl:${D(i)}ms"><span class="w-fl">${label}</span><span class="w-fv">${value}</span><span class="w-fq">${quip}</span></div>`;
+  const code = b => [b.dose && b.water ? `${b.dose}/${b.water}` : '', b.grind !== '' ? `G${b.grind}` : '', b.temp ? `${b.temp}°` : '', b.time ? mmss(b.time) : '', b.rating ? `★${b.rating}` : ''].filter(Boolean).join(' · ');
+  const weight = g => g < 1000 ? `${Math.round(g)} g` : `${(g / 1000).toFixed(1)} kg`;
+  const beansLike = kg => kg < .35 ? 'About a pack of butter. But beans.' : kg < .75 ? 'About a jar of peanut butter.' : kg < 1.5 ? 'About a bag of sugar.' : kg < 3 ? 'About a newborn puppy. Don’t weigh the puppy.' : kg < 6 ? 'About a bowling ball.' : 'About a Christmas tree.';
+  const waterLike = L => L < 2 ? 'A big bottle of water.' : L < 8 ? 'A bucket, one filter at a time.' : L < 40 ? 'A toddler’s bath.' : L < 120 ? 'Half a bathtub, through paper.' : 'A full bathtub, through paper.';
+  const workLines = m => { const d = Math.round(m / 480); return m < 60 ? ['A long lunch.', 'Spent watching water.'] : m < 200 ? ['One feature film.', 'Starring: a kettle.'] : m < 360 ? ['An afternoon.', 'Watching water drip.'] : d <= 1 ? ['A working day.', 'Unpaid.'] : [`${cap(word(d))} working days.`, 'Unpaid.']; };
+  const hourQuip = h => h < 7 ? 'Before the birds.' : h < 9 ? 'Right on time.' : h < 12 ? 'A civilised hour.' : h < 18 ? 'Afternoon person.' : 'Night owl. Decaf, hopefully.';
+  const TAGQ = { juicy:'Every coffee person’s favourite word. Now it’s yours.', sweet:'Sweet. No sugar added.', chocolatey:'Breakfast and dessert in one cup.', fruity:'Your coffee thinks it’s a smoothie.',
+    balanced:'Very Dutch of you.', floral:'Basically tea. Posh tea.', bright:'Sunglasses recommended.', sour:'Lemons, mostly. One click finer.', bitter:'Hmm. One click coarser.',
+    thin:'Watery. It happens to the best of us.', 'tea-like':'Is it coffee? Is it tea? Yes.', nutty:'Nutty. Like a 06:00 alarm.', astringent:'Dry as a Monday.', muddy:'Muddy. Stir less.' };
+  const wordsIn = (text, start) => text.split(' ').map((w, k) => `<span class="w-w" style="--dl:${D(start) + k * 38}ms">${he(w)}</span>`).join(' ');
+
+  /* ---------- card effects ---------- */
+  function rollAll(el, S2, api){                              // odometer: each column rolls like a wheel, the higher ones a beat later, with Ode clicks slowing down
+    el.querySelectorAll('.w-odo').forEach((o, oi) => {
+      const cols = [...o.querySelectorAll('.w-oc')], total = 1250 + (cols.length - 1) * 230;
+      cols.forEach((c, i) => { const reps = 3 - Math.min(2, cols.length - 1 - i), target = reps * 10 + (+c.dataset.d);
+        api.anim(c.firstChild, [{ transform:'translateY(0)', filter:'blur(0)' }, { filter:'blur(2.5px)', offset:.35 }, { transform:`translateY(-${target}em)`, filter:'blur(0)' }],
+          { duration: 1250 + i * 230, delay: oi * 160, easing:'cubic-bezier(.14,.86,.22,1)', fill:'both' }); });
+      if(oi < 2) for(let k = 1; k <= 9; k++) api.at(oi * 160 + total * (1 - Math.pow(1 - k / 10, 2.4)), () => SFX.tick(k / 10));
+    });
+  }
+  function beanSprite(col, front, blur){                      // one roasted bean, lit from the top left, drawn once and reused every frame
+    const c = document.createElement('canvas'), Z = 96; c.width = c.height = Z; const g = c.getContext('2d'); g.translate(Z / 2, Z / 2);
+    if(blur) g.filter = `blur(${blur}px)`;
+    const rx = 26, ry = 18, body = g.createRadialGradient(-9, -8, 2, 0, 0, 32), hex = /^#[0-9a-f]{6}$/i.test(col) ? col : '#8c8c8c';
+    body.addColorStop(0, mixHex(hex, '#ffffff', .38)); body.addColorStop(.55, hex); body.addColorStop(1, mixHex(hex, '#000000', .55));
+    g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    if(front){ g.strokeStyle = mixHex(hex, '#000000', .72); g.lineWidth = 3.2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-rx * .8, 2); g.bezierCurveTo(-rx * .28, -ry * .55, rx * .28, ry * .55, rx * .8, -2); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(-1, -1, rx - 3, ry - 3, 0, Math.PI * 1.08, Math.PI * 1.62); g.stroke();
+    return c;
+  }
+  function beanRing(el, S2, api){
+    const cv = el.querySelector('canvas.w-beans'); if(!cv) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const R = rng(7), cols = S2.mix.length ? S2.mix : GREYS;
+    const SP = cols.map(c => ({ f: beanSprite(c, 1, 0), b: beanSprite(c, 0, 0), fs: beanSprite(c, 1, 7), bs: beanSprite(c, 0, 7) }));
+    const beans = Array.from({ length: 130 }, (_, i) => ({ a: R() * Math.PI * 2, r: 60 + Math.pow(R(), .7) * 150, y: (R() - .5) * 34, s: 5 + R() * 9, rot: R() * 6.3, vr: (R() - .5) * 1.4,
+      spin: R() * 6.3, vs: .6 + R() * 1.6, k: i % cols.length, w: .55 + R() * .45, t0: R() * .5 }));
+    let t = 0;
+    api.loop(dt => {
+      t += dt / 1000; g.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H * .52, tilt = .3 + .05 * Math.sin(t * .35);
+      beans.forEach(b => { b.a += dt / 1000 * b.w * (70 / b.r) * 1.05; b.rot += dt / 1000 * b.vr; b.spin += dt / 1000 * b.vs; });
+      beans.map(b => { const k = Math.max(0, Math.min(1, (t - b.t0) / 1.9)), e = 1 - Math.pow(1 - k, 4), z = Math.sin(b.a);
+          return { b, z, e, x: cx + Math.cos(b.a) * b.r * (.2 + .8 * e), y: cy + (z * b.r * tilt + b.y) * e - (1 - e) * 160 }; })
+        .sort((p, q) => p.z - q.z).forEach(({ b, z, e, x, y }) => {
+          const depth = (z + 1) / 2, s = b.s * (.55 + .6 * depth) / 26, flip = Math.cos(b.spin), sp = SP[b.k];
+          const img = depth < .42 ? (flip > 0 ? sp.fs : sp.bs) : (flip > 0 ? sp.f : sp.b);
+          g.save(); g.translate(x, y); g.rotate(b.rot); g.scale(s, s * (.3 + .7 * Math.abs(flip)));
+          g.globalAlpha = (.2 + .8 * depth) * Math.min(1, e * 1.6); g.drawImage(img, -48, -48); g.restore();
+        });
+    });
+    api.at(750, () => SFX.chime());
+  }
+  function quizOpts(S2){                                       // two bags that clearly lost, around the winner
+    const top = S2.bags[0], pool = S2.bags.filter((b, i) => i && b.n < top.n); if(pool.length < 2) return null;
+    const a = pool[Math.floor((pool.length - 1) / 2)], c = pool[pool.length - 1] !== a ? pool[pool.length - 1] : pool[0];
+    return a === c ? null : [a, top, c];
+  }
+  function wireQuiz(el, S2, api, ctl){
+    const box = el.querySelector('.w-quiz'), quip = el.querySelector('.w-quip'), top = S2.bags[0], tie = S2.bags[1] && S2.bags[1].n === top.n ? S2.bags[1] : null;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.w-qo'); if(!b || box.classList.contains('w-answered')) return;
+      box.classList.add('w-answered'); const right = b.dataset.q === top.bean.id;
+      box.querySelectorAll('.w-qo').forEach(o => { o.querySelector('.w-qc').textContent = `${o.dataset.n} cup${o.dataset.n === '1' ? '' : 's'}`; o.classList.add(o.dataset.q === top.bean.id ? 'right' : o === b ? 'wrong' : 'dim'); });
+      quip.innerHTML = right ? `<b>Obviously.</b> ${top.n} cups.${tie ? ` Joint first with ${he(tie.bean.name)}, mind you.` : ' You knew.'}`
+        : `<b>Not even close.</b> It was ${he(top.bean.name)}, ${top.n} cups.${tie ? ` Tied with ${he(tie.bean.name)}.` : ''}`;
+      quip.classList.add('show'); right ? SFX.chime() : SFX.end(); ctl.answered();
+    });
+  }
+  function spiral(S2){
+    const C = 170, o = [`<circle class="w-sg" cx="170" cy="170" r="160"/><circle class="w-sg" cx="170" cy="170" r="36" stroke-dasharray="2 4"/>`];
+    for(let h = 0; h < 24; h++){ const a = h / 24 * Math.PI * 2 - Math.PI / 2, r1 = h % 6 ? 154 : 146;
+      o.push(`<line class="w-stk" x1="${(C + Math.cos(a) * r1).toFixed(1)}" y1="${(C + Math.sin(a) * r1).toFixed(1)}" x2="${(C + Math.cos(a) * 160).toFixed(1)}" y2="${(C + Math.sin(a) * 160).toFixed(1)}"/>`); }
+    [['00', 0], ['06', 6], ['12', 12], ['18', 18]].forEach(([t, h]) => { const a = h / 24 * Math.PI * 2 - Math.PI / 2; o.push(`<text class="w-slab" x="${(C + Math.cos(a) * 133).toFixed(1)}" y="${(C + Math.sin(a) * 133 + 3).toFixed(1)}" text-anchor="middle">${t}</text>`); });
+    const y0 = new Date(S2.y, 0, 1).getTime(), n = S2.B.length, at = b => { const doy = (b.d - y0) / 864e5, a = (b.d.getHours() * 60 + b.d.getMinutes()) / 1440 * Math.PI * 2 - Math.PI / 2, r = 42 + doy / 365 * 104; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; };
+    S2.B.forEach((b, k) => { const [x, y] = at(b); o.push(`<circle class="w-sd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${vivid(palOf(b.bean))}" style="--dl:${(D(1) + 1600 * k / n).toFixed(0)}ms"/>`); });
+    [S2.earliest, S2.latest].forEach(b => { const [x, y] = at(b); o.push(`<circle class="w-smark" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" style="--dl:${D(1) + 1900}ms"/>`); });
+    return `<svg viewBox="0 0 340 340" aria-hidden="true">${o.join('')}</svg>`;
+  }
+  function gTicks(g, lo, hi){                                 // a few whole settings to label the dial with
+    const ok = [];
+    for(let i = Math.ceil(lo); i <= Math.floor(hi); i++){
+      if(g.kind === 'ode' ? i % 3 === 0 : g.kind === 'rot' ? i % g.ticks === 0 : true) ok.push(i); }
+    if(g.kind === 'steps'){ for(const n of [1, 2, 5, 10, 20, 50]){ const k = ok.filter(i => Math.abs((g.min + i * g.step) / (n * g.step) - Math.round((g.min + i * g.step) / (n * g.step))) < 1e-6);
+      if(k.length <= 4){ return k.length ? k : [Math.round((lo + hi) / 2)]; } } }
+    while(ok.length > 4) ok.splice(1, 1);
+    return ok.length ? ok : [Math.round((lo + hi) / 2)];
+  }
+  function grindChart(S2){
+    const G = S2.gr, P = G.pts, g = G.g, W = 342, H = 236, top = 66, bot = H - 24, vs = P.map(p => p.i), lo = Math.min(...vs) - .75, hi = Math.max(...vs) + .75;
+    const span = (P[P.length - 1].b.d - P[0].b.d) / 864e5, short = span < 120;
+    const t0 = short ? P[0].b.d.getTime() - 2 * 864e5 : new Date(S2.y, 0, 1).getTime(), t1 = short ? P[P.length - 1].b.d.getTime() + 2 * 864e5 : new Date(S2.y + 1, 0, 1).getTime();
+    const x0 = 34, X = p => x0 + (p.b.d - t0) / (t1 - t0) * (W - x0 - 6), Y = v => bot - (v - lo) / (hi - lo) * (bot - top), o = [];
+    gTicks(g, lo, hi).forEach(v => { const y = Y(v).toFixed(1); o.push(`<line class="w-ggrid" x1="${x0 - 4}" x2="${W}" y1="${y}" y2="${y}"/><text class="w-gax" x="0" y="${(+y + 3).toFixed(1)}">G${he(gStr(g, v))}</text>`); });
+    if(short) [0, 1, 2, 3].forEach(k => { const d = new Date(t0 + (t1 - t0) * (k + .5) / 4); o.push(`<text class="w-gax" x="${(x0 + (k + .5) / 4 * (W - x0 - 6)).toFixed(1)}" y="${H - 2}" text-anchor="middle">${dd(d)}</text>`); });
+    else MON.forEach((m, i) => o.push(`<text class="w-gax" x="${(x0 + (i + .5) / 12 * (W - x0 - 6)).toFixed(1)}" y="${H - 2}" text-anchor="middle">${m[0]}</text>`));
+    const L = D(2), many = P.length > 24;
+    P.forEach(p => { const x = X(p), y = Y(p.i); o.push(`<circle class="w-gpt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${many ? 1.9 : 3}" fill="${many ? '#4a4a4a' : '#8c8c8c'}" style="--dl:${(L + 900 * (x / W)).toFixed(0)}ms"/>`); });
+    let d = '';
+    if(many){ const w = 7, pts = P.map((p, i) => { const a = Math.max(0, i - w), b = Math.min(P.length, i + w + 1), m = vs.slice(a, b).reduce((s, v) => s + v, 0) / (b - a); return [X(p), Y(m)]; });
+      d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for(let i = 1; i < pts.length - 1; i++){ const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`; }
+      const e = pts[pts.length - 1]; d += ` L${e[0].toFixed(1)},${e[1].toFixed(1)}`; }
+    else P.forEach((p, i) => { const x = X(p).toFixed(1), y = Y(p.i).toFixed(1); d += i ? ` H${x} V${y}` : `M${x},${y}`; });
+    o.push(`<path class="w-gline" d="${d}" pathLength="1" style="--dl:${L + 350}ms"/>`);
+    const f = G.finest, fx = X(f), fy = Y(f.i), last = P[P.length - 1], lx = X(last), ly = Y(last.i);
+    const anchor = fx < W * .34 ? 'start' : fx > W * .66 ? 'end' : 'middle', tx = anchor === 'start' ? Math.max(0, fx - 6) : anchor === 'end' ? Math.min(W, fx + 6) : fx;
+    const q = f.b.note ? (f.b.note.length > 28 ? f.b.note.slice(0, 26).trim() + '…' : f.b.note) : 'the finest you went';
+    o.push(`<line class="w-glead" x1="${fx.toFixed(1)}" x2="${fx.toFixed(1)}" y1="34" y2="${(fy - 8).toFixed(1)}" style="--dl:${L + 1500}ms"/>`);
+    o.push(`<g class="w-gann" style="--dl:${L + 1450}ms"><text class="w-gt" x="${tx.toFixed(1)}" y="8" text-anchor="${anchor}">G${he(f.b.grind)} · ${dd(f.b.d)}${f.b.note ? ' · YOU WROTE' : ''}</text><text class="w-gq" x="${tx.toFixed(1)}" y="28" text-anchor="${anchor}">${f.b.note ? `“${he(q)}”` : cap(q)}</text></g>`);
+    o.push(`<circle class="w-gdot" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="4.5" fill="#f4f2ec" style="--dl:${L + 1350}ms"/>`);
+    if(last !== f){ o.push(`<circle class="w-gdot" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4.5" fill="#f4f2ec" style="--dl:${L + 1750}ms"/>`);
+      if(Math.abs(lx - fx) > 110) o.push(`<text class="w-gt w-gann" x="${(lx - 10).toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="end" style="--dl:${L + 1800}ms">LAST CUP · G${he(last.b.grind)}</text>`); }
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o.join('')}</svg>`;
+  }
+  function mosaic(S2){
+    const R = rng(11), n = (new Date(S2.y + 1, 0, 1) - new Date(S2.y, 0, 1)) / 864e5; let o = '';
+    for(let d = 0; d < n; d++){ const c = S2.dayCol[dkey(new Date(S2.y, 0, 1 + d))];
+      if(!c){ o += '<i></i>'; continue; }
+      const a = R() * Math.PI * 2, r = 90 + R() * 260;
+      o += `<i class="f" style="--c:${c};--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r).toFixed(0)}px;--r:${((R() - .5) * 200).toFixed(0)}deg;--dl:${(D(1) + 1400 * Math.pow(d / n, .8)).toFixed(0)}ms"></i>`; }
+    return o;
+  }
+  function stampSounds(el, S2, api){ el.querySelectorAll('.w-stamp').forEach((s, i) => api.at(D(2) + i * 150 + 240, () => SFX.snap())); }
+
+  /* ---------- the cards: lead first, support follows, decoration only fades ---------- */
+  const CARDS = [
+    { id:'intro', dur:5800, enter: beanRing, html: S2 => `${amb(S2.mix)}<canvas class="w-beans"></canvas><div class="w-in">${eye('drawdown · your year')}
+        <h1 class="w-mega w-intro">${ln(`${S2.y},`, 0)}${ln('brewed.', 1)}</h1>
+        ${fd('w-body', 3, 'You made a lot of coffee. <b>We counted every cup.</b>', 'p')}</div>` },
+    { id:'cups', enter: rollAll, html: S2 => `${amb([S2.mix[0], '#9db8dc', S2.mix[1] || S2.mix[0]])}<div class="w-in">${eye('Cups brewed')}
+        <div class="w-mega w-num">${odo(String(S2.cups))}</div><h2 class="w-hl">${ln(S2.cups === 1 ? 'cup of coffee.' : 'cups of coffee.', 1)}</h2>
+        <div class="w-facts">${S2.grams ? fact(2, 'Beans', weight(S2.grams), beansLike(S2.grams / 1000)) : ''}${S2.litres ? fact(3, 'Water', `${S2.litres.toFixed(1)} L`, waterLike(S2.litres), 'w-water') : ''}${S2.bags.length ? fact(4, 'Bags', String(S2.bags.length), S2.bags.length === 1 ? 'Just the one. Loyal.' : S2.weeks / S2.bags.length < 1.4 ? 'About one a week. Roasters love you.' : `One every ${word(Math.round(S2.weeks / S2.bags.length))} weeks.`) : ''}</div></div>` },
+    { id:'time', when: S2 => S2.minutes >= 1, enter: rollAll, html: S2 => { const h = S2.minutes / 60, big = h >= 2 ? String(Math.round(h)) : String(S2.minutes);
+        return `${amb(['#2e3a4a', '#9db8dc', S2.mix[0]])}<div class="w-in">${eye('At the kettle')}
+        <div class="w-mega w-num">${odo(big)}<span class="w-unit w-d" style="--dl:${D(2)}ms">${h >= 2 ? 'hours' : 'minutes'}</span></div>
+        <h2 class="w-hl">${workLines(S2.minutes).map((t, i) => ln(t, i + 1)).join('')}</h2>
+        <div class="w-facts">${fact(3, 'Your hour', `${pad2(S2.hour)}:00`, hourQuip(S2.hour))}${S2.streak > 1 ? fact(4, 'Longest streak', `${S2.streak} days`, 'Your longest relationship with a kettle.') : ''}${fact(5, 'Busiest month', S2.busiest.month, `${S2.busiest.n} cups.${S2.busiest.n >= 25 ? ' Everything okay?' : ''}`)}</div></div>`; } },
+    { id:'quiz', wait: true, when: S2 => !!quizOpts(S2), enter: wireQuiz, html: S2 => `${amb(S2.mix.slice(0, 3))}<div class="w-in">${eye('Quick quiz')}
+        <h2 class="w-mega2" style="font-size:54px">${ln('Which bag did', 0)}${ln('you brew most?', 1)}</h2>
+        <div class="w-quiz">${quizOpts(S2).map((b, i) => `<button class="w-qo w-f" style="--dl:${D(i + 2)}ms" data-q="${he(b.bean.id)}" data-n="${b.n}">${sw(palOf(b.bean).slice(0, 4))}<span class="w-qn">${he(b.bean.name || 'Unnamed beans')}</span><span class="w-qc"></span></button>`).join('')}</div>
+        <p class="w-body w-quip"></p></div>` },
+    { id:'top', when: S2 => S2.bags.length >= 2, html: S2 => { const t = S2.bags.slice(0, 5);
+        return `${amb(palOf(t[0].bean).slice(0, 3))}<div class="w-in">${eye(`Your top ${word(t.length)} bags`)}
+        <ol class="w-top">${t.map((b, i) => `<li class="w-f${i ? '' : ' first'}" style="--dl:${D(t.length - i)}ms;--dl2:${D(t.length - i) + 380}ms"><span class="w-rk">0${i + 1}</span>${sw(palOf(b.bean))}<span class="w-tn">${he(b.bean.name || 'Unnamed beans')}</span><span class="w-tc">${b.n}</span></li>`).join('')}</ol>
+        ${fd('w-body', t.length + 1, `<b>${he(t[0].bean.name || 'Unnamed beans')}</b>, ${t[0].n} cups. ${t[0].n >= 30 ? 'That’s not a favourite, that’s a relationship.' : t[1].n === t[0].n ? 'A tie at the top. Fair.' : 'A clear winner.'}`, 'p')}</div>`; } },
+    { id:'type', when: S2 => S2.cups >= 3, html: S2 => { const tr = (i, l, v, t) => `<div class="w-trait w-f" style="--dl:${D(i)}ms;--dl2:${D(i) + 260}ms"><span class="w-tl">${l}</span><span class="w-tbar"><b style="--v:${Math.max(.04, Math.min(1, v)).toFixed(3)}"></b></span><span class="w-tv">${t}</span></div>`;
+        return `${amb(S2.mix.slice(1, 4).concat(S2.mix).slice(0, 3))}<div class="w-in">${eye('Your brew type')}
+        <h2 class="w-mega2">${ln(S2.type[0], 0)}${ln(S2.type[1], 1)}</h2>${fd('w-body', 2, S2.type[2], 'p')}
+        <div class="w-traits">${tr(3, 'Early bird', S2.early, `${Math.round(S2.early * 100)}% of cups before 09:00`)}${tr(4, 'Tinkerer', S2.moves / S2.cups * 2, `${S2.moves} dial move${S2.moves === 1 ? '' : 's'}`)}${S2.bags.length ? tr(5, 'Loyal', S2.cupsPerBag / 40, `${Math.round(S2.cupsPerBag)} cup${Math.round(S2.cupsPerBag) === 1 ? '' : 's'} per bag`) : ''}${tr(6, 'Generous', S2.avgAll / 5, S2.rated ? `${S2.avgAll.toFixed(1)}★ on average` : 'No stars given. Mysterious.')}</div></div>`; } },
+    { id:'clock', when: S2 => S2.cups >= 3, html: S2 => `${amb(S2.mix.slice(0, 3))}<div class="w-in">${eye('Your coffee clock')}
+        <div class="w-spiral w-viz">${spiral(S2)}</div><p class="w-scap w-d" style="--dl:${D(2)}ms">Centre: January · Edge: December · Around: the hour</p>
+        ${fd('w-body', 3, `<b>${Math.round(S2.early * 100)}% of your cups before 09:00.</b> Earliest ${hhmm(S2.earliest.d)}. Latest ${hhmm(S2.latest.d)}${S2.latest.d.getHours() >= 21 ? '. A V60 before bed? Bold.' : '.'}`, 'p')}</div>` },
+    { id:'grind', when: S2 => !!S2.gr && S2.gr.pts.length >= 2, html: S2 => `${amb(S2.mix.slice(2, 5).concat(S2.mix).slice(0, 3))}<div class="w-in">${eye('Turning the dial')}
+        <h2 class="w-hl">${S2.moves ? ln('You moved the dial', 0) + ln(`${S2.moves === 1 ? 'once.' : S2.moves + ' times.'}`, 1) : ln('You never moved', 0) + ln('the dial.', 1)}</h2><div class="w-gchart w-viz">${grindChart(S2)}</div>
+        ${fd('w-body', 3, !S2.moves ? 'Found your spot and stayed there. Respect.' : S2.rated >= 4 && S2.last > S2.first + .05 ? `It paid off. Your average cup went from <b>${S2.first.toFixed(1)}★ to ${S2.last.toFixed(1)}★</b>.` : S2.rated ? `Your average cup: <b>${S2.avgAll.toFixed(1)}★</b>. Consistent, at least.` : 'Still dialling in. That’s the fun part.', 'p')}</div>` },
+    { id:'ext', when: S2 => S2.fastest && S2.slowest && S2.slowest.time - S2.fastest.time >= 20, enter: rollAll, html: S2 => { const f = S2.fastest, s = S2.slowest, fq = f.tags.includes('bitter') ? 'It was bitter.' : f.tags.includes('sour') ? 'It was sour.' : 'Bold strategy.';
+        return `${amb([vivid(palOf(f.bean)), vivid(palOf(s.bean)), S2.mix[0]])}<div class="w-in">${eye('Fastest and slowest')}
+        <div class="w-ext"><div><div class="w-mega3 w-num">${odo(mmss(f.time))}</div>${fd('w-xq', 2, `<b>Speedrun.</b> ${fq}<span class="w-xd">${dd(f.d)} · ${he(f.bean.name)}</span>`)}</div>
+        <div><div class="w-mega3 w-num">${odo(mmss(s.time))}</div>${fd('w-xq', 3, `<b>${s.time >= f.time * 2 ? 'You could have made two.' : 'Taking your time.'}</b><span class="w-xd">${dd(s.d)} · ${he(s.bean.name)}</span>`)}</div></div></div>`; } },
+    { id:'words', when: S2 => !!S2.shortest, html: S2 => { const a = S2.shortest, b = S2.longest, aT = a.note.length > 140 ? a.note.slice(0, 136).trim() + '…' : a.note, n = aT.length + 2, size = Math.round(Math.max(34, Math.min(104, 760 / n)));
+        return `${amb(S2.mix.slice(0, 3))}<div class="w-in">${eye('In your own words')}
+        <blockquote class="w-q1" style="font-size:${size}px">${wordsIn(`“${aT}”`, 0)}</blockquote>${fd('w-qm', 2, `${dd(a.d)}${a.rating ? ` · ★${a.rating}` : ''} · Your shortest review`)}
+        ${b && b !== a && S2.wc(b.note) > S2.wc(a.note) ? `<blockquote class="w-q2">${wordsIn(`“${b.note.length > 190 ? b.note.slice(0, 186).trim() + '…' : b.note}”`, 3)}</blockquote>${fd('w-qm', 5, `${dd(b.d)} · Your longest · ${S2.wc(b.note)} words`)}` : ''}</div>`; } },
+    { id:'flavour', when: S2 => S2.tagc.length > 0, html: S2 => { const [top, n] = S2.tagc[0], rest = S2.tagc.slice(1, 9), mx = rest.length ? rest[0][1] : 1;
+        return `${amb(S2.mix.slice(1, 4).concat(S2.mix).slice(0, 3))}<div class="w-in">${eye('Flavour of the year')}
+        <h2 class="w-mega2" style="font-size:${Math.round(Math.min(110, 800 / (top.length + 1)))}px">${ln(he(cap(top)) + '.', 0)}</h2>
+        ${fd('w-body', 1, `You tasted it in <b>${n} of ${S2.cups} cups</b>. ${TAGQ[top] || 'A good word.'}`, 'p')}
+        <div class="w-chips">${rest.map(([t, c], i) => `<span class="w-chip" style="--dl:${D(2) + i * 55}ms;--fs:${(16 + 16 * Math.pow(c / mx, 1.4)).toFixed(1)}px"><span class="cw">${he(t)}</span><span class="cc">${c}</span></span>`).join('')}</div></div>`; } },
+    { id:'team', when: S2 => S2.sour + S2.bitter > 0, html: S2 => { const team = S2.sour > S2.bitter ? 'Sour' : S2.bitter > S2.sour ? 'Bitter' : 'Both', k = S2.sour / (S2.sour + S2.bitter);
+        return `${amb(['#c8b262', '#7c4b3b', S2.mix[0]])}<div class="w-in">${eye('Sour or bitter')}
+        <h2 class="w-mega2" style="font-size:96px">${ln('Team', 0)}${ln(team + '.', 1)}</h2>
+        <div class="w-tug w-f" style="--dl:${D(2)}ms;--dl2:${D(2) + 250}ms;--k:${k.toFixed(3)}"><div class="w-tlr"><span>SOUR · ${S2.sour}</span><span>${S2.bitter} · BITTER</span></div><div class="w-tt"><i class="w-ts"></i><i class="w-tb"></i><b class="w-knot"></b></div></div>
+        ${fd('w-body', 3, team === 'Sour' ? 'When a cup went wrong, it mostly went sour. You’d rather under-extract than overthink.' : team === 'Bitter' ? 'When a cup went wrong, it mostly went bitter. Patience is a virtue. So is a coarser grind.' : 'Sour and bitter in equal measure. Balanced, in a way.', 'p')}</div>`; } },
+    { id:'mosaic', html: S2 => `${amb(S2.mix.slice(0, 3))}<div class="w-in">${eye('Your year in colour')}
+        <h2 class="w-hl">${ln('Every square', 0)}${ln('is a day.', 1)}</h2><div class="w-mos w-viz">${mosaic(S2)}</div>
+        ${fd('w-body', 3, S2.since < 330 ? `Painted with the bag you brewed. You started on ${S2.start.getDate()} ${MON[S2.start.getMonth()]}. <b>${S2.since - S2.days} grey days</b> since: you slept in, or went to a café. We don’t judge.` : `Painted with the bag you brewed. <b>${Math.round((new Date(S2.y + 1, 0, 1) - new Date(S2.y, 0, 1)) / 864e5) - S2.days} grey days:</b> you slept in, or went to a café. We don’t judge.`, 'p')}</div>` },
+    { id:'pass', when: S2 => S2.origins.length > 0, enter: stampSounds, html: S2 => { const R = rng(5), list = S2.origins.slice(0, S2.mystery ? 7 : 8).map(([o, n]) => [o.toUpperCase(), `${n} CUP${n === 1 ? '' : 'S'}`, vivid(palOf(S2.B.find(b => (b.bean.origin || '').trim() === o).bean))]);
+        if(S2.mystery) list.push(['MYSTERY', `${S2.mystery} BAG${S2.mystery === 1 ? '' : 'S'} · ???`, '#8c8c8c']);
+        const n = S2.origins.length;
+        return `${amb(list.map(x => x[2]).slice(0, 3))}<div class="w-in">${eye('Coffee passport')}
+        <h2 class="w-hl">${ln(`${cap(word(n))} origin${n === 1 ? '' : 's'},`, 0)}${ln('zero flights.', 1)}</h2>
+        <div class="w-stamps w-viz">${list.map(([c, t, col], i) => `<div class="w-stamp" style="--c:${col};--r:${((R() - .5) * 14).toFixed(1)}deg;--dl:${D(2) + i * 150}ms"><span class="sc">${he(c)}</span><span class="sn">${t}</span><span class="sy">’${String(S2.y).slice(2)}</span></div>`).join('')}</div></div>`; } },
+    { id:'outro', dur: Infinity, html: S2 => `${amb(S2.mix)}<div class="w-in">${eye(`${S2.y} · brewed`)}
+        <div class="w-label w-f"><div class="w-tones">${S2.mix.concat(S2.mix, S2.mix).slice(0, 8).map((c, i) => `<i style="background:${c};--dl:${D(1) + i * 45}ms"></i>`).join('')}</div>
+        <h3>${S2.cups} cup${S2.cups === 1 ? '' : 's'}.${S2.bags.length ? ` ${S2.bags.length} bag${S2.bags.length === 1 ? '' : 's'}.` : ''}${S2.origins.length ? ` ${S2.origins.length} origin${S2.origins.length === 1 ? '' : 's'}.` : ''}</h3><p>BEST CUP · ${he((S2.best.bean.name || 'Unnamed beans').toUpperCase())}<br>${he(code(S2.best))}</p></div>
+        <div class="w-rx">${fd('w-eye', 2, `Your ${S2.y + 1} prescription`, 'p')}${S2.rx.map((r, i) => fd('w-rxl', 3 + i, `<span class="w-m">0${i + 1}</span><span>${r}</span>`)).join('')}</div>
+        <div class="w-end w-f" style="--dl:${D(6)}ms"><button class="w-btn" data-w="share">Share your year</button><button class="w-link" data-w="replay">Watch again</button></div></div>` },
+  ];
+
+  /* ---------- runtime: everything a card starts can be paused and stopped ---------- */
+  function mkApi(){
+    const anims = [], loops = [], timers = []; let p = false, alive = true, frozen = [];
+    return {
+      anim(e, kf, o){ const a = e.animate(kf, o); anims.push(a); if(p) a.pause(); return a; },
+      loop(fn){ let last = performance.now(), id = 0; const f = now => { if(!alive) return; const dt = Math.min(50, Math.max(0, now - last)); last = now; if(!p) fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); loops.push(() => cancelAnimationFrame(id)); },
+      at(ms, fn){ if(p || !alive) return; timers.push(setTimeout(() => { if(alive && !p) fn(); }, ms)); },        // sounds: dropped while paused
+      pause(v){ p = v; if(v){ timers.forEach(clearTimeout); timers.length = 0; frozen = anims.filter(a => a.playState === 'running'); frozen.forEach(a => a.pause()); } else { frozen.forEach(a => { try{ a.play(); }catch(e){} }); frozen = []; } },
+      stop(){ alive = false; timers.forEach(clearTimeout); loops.forEach(f => f()); anims.forEach(a => { try{ a.cancel(); }catch(e){} }); },
+    };
+  }
+  const ease3 = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  function surface(W, H, p, k, now){                          // the wavy top of the coffee: p 0 = full, 1 = drained
+    const base = -28 + p * (H + 56), A = 18 * Math.sin(Math.PI * k), ph = now / 210, pts = [];
+    for(let s = 0; s <= 28; s++){ const x = s / 28 * W; pts.push([x, base + A * Math.sin(x / W * Math.PI * 2.3 + ph) + A * .35 * Math.sin(x / W * Math.PI * 5.2 - ph * 1.4)]); }
+    return pts;
+  }
+  const clipOf = (pts, W, H) => `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')},${W}px ${H + 40}px,0px ${H + 40}px)`;
+  const edgeOf = pts => 'M' + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L');
+  /* Pour: the old card drains away like a drawdown, a live wave on its surface; back fills it up again */
+  function pourGo(old, el, dir, startIn, st){
+    let res, started = false, over = false, raf = 0; const timers = [], done = new Promise(r => res = r);
+    const start = () => { if(!started){ started = true; startIn(); } };
+    const W = st.clientWidth, H = st.clientHeight, DUR = 1150, top = dir > 0 ? old : el, under = dir > 0 ? el : old, inner = top.querySelector('.w-in'), edge = st.querySelector('.w-edge');
+    top.style.zIndex = 3; under.style.zIndex = 2;
+    const end = () => { if(over) return; over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); start();
+      if(inner){ inner.style.transform = inner.style.filter = ''; } top.style.clipPath = ''; edge.style.opacity = 0; el.style.zIndex = ''; res(); };
+    timers.push(setTimeout(start, dir > 0 ? 300 : 60));
+    const t0 = performance.now();
+    const frame = now => {
+      const k = Math.min(1, Math.max(0, now - t0) / DUR), e = ease3(k), p = dir > 0 ? e : 1 - e, pts = surface(W, H, p, k, now);
+      top.style.clipPath = clipOf(pts, W, H);
+      if(inner){ inner.style.transform = `translateY(${(p * 70).toFixed(1)}px)`; inner.style.filter = `blur(${(p * 5).toFixed(2)}px)`; }
+      edge.setAttribute('d', edgeOf(pts)); edge.style.opacity = (Math.sin(Math.PI * k) * .75).toFixed(3);
+      if(k < 1) raf = requestAnimationFrame(frame); else end();
+    };
+    raf = requestAnimationFrame(frame);
+    return { end, done };
+  }
+
+  /* ---------- the player ---------- */
+  let root = null, state = null, pushed = false, pending = false, want = null, focusBack = null, shareFile = null, closing = false, opening = false;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mountPlayer(S2){
+    const cards = CARDS.filter(c => !c.when || c.when(S2)), N = cards.length;
+    root.innerHTML = `<div class="w-st"><div class="w-cards"></div><svg class="w-edgesvg" aria-hidden="true"><path class="w-edge"/></svg><div class="w-grain"></div>
+      <div class="w-chrome"><div class="w-bars">${cards.map(() => '<i><b></b></i>').join('')}</div>
+        <div class="w-row"><span class="w-ct">${S2.y} · <b class="w-cn">01</b>/${pad2(N)}</span><button class="w-x" data-w="close" aria-label="Close">${X_ICON}</button></div></div></div>`;
+    const st = root.querySelector('.w-st'), box = st.querySelector('.w-cards'), fills = [...st.querySelectorAll('.w-bars b')], cn = st.querySelector('.w-cn');
+    let i = -1, cur = null, trans = null, elapsed = 0, paused = false, held = false, answered = true, raf = 0, last = performance.now(), alive = true;
+    const ctl = { answered(){ answered = true; elapsed = Math.max(0, (cards[i].dur || CARD_MS) - 3800); } };
+    const begin = (el, n) => { el.classList.add('on'); const api = mkApi(); el._api = api; if(paused) api.pause(true); cards[n].enter && cards[n].enter(el, S2, api, ctl); };
+    const setPaused = p => { paused = p; root.classList.toggle('w-paused', p); cur && cur._api && cur._api.pause(p); };
+    function show(n, dir){
+      if(!alive || n < 0 || n >= N) return;
+      if(trans){ trans.end(); trans = null; }                  // a second tap settles the running transition first, never stacks
+      const old = cur, el = document.createElement('div'); el.className = 'w-card w-cur'; el.innerHTML = cards[n].html(S2); box.appendChild(el);
+      if(old) old.classList.remove('w-cur');
+      cur = el; i = n; elapsed = 0; answered = !cards[n].wait;
+      fills.forEach((f, j) => f.style.transform = `scaleX(${j < n ? 1 : 0})`);
+      cn.textContent = pad2(n + 1); cn.animate([{ transform:`translateY(${dir >= 0 ? 6 : -6}px)`, opacity:0 }, { transform:'none', opacity:1 }], { duration:360, easing:'cubic-bezier(.16,1,.3,1)' });
+      if(!old || reduce()){ if(old){ old._api && old._api.stop(); old.remove(); } begin(el, n); if(reduce() && old) el.animate([{ opacity:0 }, { opacity:1 }], { duration:240 }); return; }
+      const t = trans = pourGo(old, el, dir, () => begin(el, n), st);
+      t.done.then(() => { old._api && old._api.stop(); old.remove(); if(trans === t) trans = null; });
+    }
+    const loop = now => {
+      if(!alive) return; const dt = Math.min(64, Math.max(0, now - last)); last = now;
+      if(!paused && !trans && answered && !closing) elapsed += dt;
+      const dur = cards[i].dur || CARD_MS, k = Number.isFinite(dur) ? Math.min(1, elapsed / dur) : 1;
+      fills[i].style.transform = `scaleX(${k})`;
+      if(k >= 1 && i < N - 1 && Number.isFinite(dur)) show(i + 1, 1);
+      raf = requestAnimationFrame(loop);
+    };
+    let downAt = 0, holdT = 0;
+    const down = e => { if(closing || opening || e.target.closest('button')) return; downAt = performance.now(); held = false; holdT = setTimeout(() => { held = true; root.classList.add('w-held'); setPaused(true); }, 190); };
+    const up = e => { if(!downAt) return; clearTimeout(holdT); downAt = 0;
+      if(held){ held = false; root.classList.remove('w-held'); if(!document.hidden) setPaused(false); return; }
+      const r = st.getBoundingClientRect(); SFX.tap(); if(e.clientX - r.left < r.width * .3) show(i - 1, -1); else show(i + 1, 1); };
+    const cancel = () => { clearTimeout(holdT); downAt = 0; if(held){ held = false; root.classList.remove('w-held'); setPaused(false); } };
+    const click = e => { const b = e.target.closest('[data-w]'); if(!b) return; SFX.tap();
+      if(b.dataset.w === 'close') closeTap(); else if(b.dataset.w === 'replay') show(0, -1); else if(b.dataset.w === 'share') share(b, S2); };
+    const key = e => { if(e.key === 'ArrowRight') show(i + 1, 1); else if(e.key === 'ArrowLeft') show(i - 1, -1); else if(e.key === ' '){ e.preventDefault(); setPaused(!paused); } else if(e.key === 'Escape') closeTap(); };
+    const vis = () => { if(document.hidden) setPaused(true); else if(!held) setPaused(false); };
+    st.addEventListener('pointerdown', down); st.addEventListener('pointerup', up); st.addEventListener('pointercancel', cancel); st.addEventListener('click', click);
+    document.addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
+    return {
+      start(){ show(0, 1); raf = requestAnimationFrame(loop); },
+      stop(){ alive = false; cancelAnimationFrame(raf); if(trans) trans.end(); cur && cur._api && cur._api.stop(); document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis); },
+      freeze(){ setPaused(true); },
+      get i(){ return i; }, get n(){ return N; }, get busy(){ return !!trans; }, get ids(){ return cards.map(c => c.id); }, show,
+    };
+  }
+  function open(y){
+    if(root && !root.hidden) return;
+    const S2 = stats(y); if(!S2 || S2.cups < MIN) return false;
+    root = root || $('#wr'); focusBack = document.activeElement; if(!seen()[y]) mark(y, 'watched');
+    root.hidden = false; closing = false; document.body.classList.add('wr-up'); root.setAttribute('aria-label', `Your ${y} in coffee`);
+    state = mountPlayer(S2); shareFile = null; prepShare(S2);
+    const st = root.querySelector('.w-st'), edge = root.querySelector('.w-edge');
+    if(reduce()){ root.animate([{ opacity:0 }, { opacity:1 }], { duration:200 }); state.start(); render(); }
+    else opening = true;
+    if(!reduce()){
+                                                               // the screen fills up like a cup, then the story starts
+      const W = innerWidth, H = innerHeight, t0 = performance.now(), DUR = 1000; let startedAt = false;
+      const f = now => { if(closing){ opening = false; return; } const k = Math.min(1, Math.max(0, now - t0) / DUR), p = 1 - ease3(k), pts = surface(W, H, p, k, now);
+        root.style.clipPath = clipOf(pts, W, H); edge.setAttribute('d', edgeOf(pts.map(([x, yy]) => [x - (W - st.clientWidth) / 2, yy]))); edge.style.opacity = (Math.sin(Math.PI * k) * .75).toFixed(3);
+        if(!startedAt && k > .42){ startedAt = true; state.start(); }
+        if(k < 1) requestAnimationFrame(f); else { opening = false; root.style.clipPath = ''; edge.style.opacity = 0; render(); } };
+      requestAnimationFrame(f);
+    }
+    setTimeout(() => { const x = root.querySelector('.w-x'); x && x.focus({ preventScroll:true }); }, 50);
+    return true;
+  }
+  function close(){
+    if(!root || root.hidden || closing) return; closing = true; pushed = false; state && state.freeze();
+    const st = root.querySelector('.w-st'), cur = root.querySelector('.w-cur .w-in'), edge = root.querySelector('.w-edge');
+    const fin = () => { state && state.stop(); state = null; root.hidden = true; root.innerHTML = ''; root.style.clipPath = ''; closing = false;
+      document.body.classList.remove('wr-up'); if(focusBack && focusBack.focus) try{ focusBack.focus({ preventScroll:true }); }catch(e){} render(); if(J.p > 0) paintJournalBody(); };
+    if(reduce()){ root.animate([{ opacity:1 }, { opacity:0 }], { duration:200 }).onfinish = fin; return; }
+    const W = innerWidth, H = innerHeight, t0 = performance.now(), DUR = 900;   // and drains away again
+    const f = now => { const k = Math.min(1, Math.max(0, now - t0) / DUR), p = ease3(k), pts = surface(W, H, p, k, now);
+      root.style.clipPath = clipOf(pts, W, H); edge.setAttribute('d', edgeOf(pts.map(([x, yy]) => [x - (W - st.clientWidth) / 2, yy]))); edge.style.opacity = (Math.sin(Math.PI * k) * .75).toFixed(3);
+      if(cur){ cur.style.transform = `translateY(${(p * 70).toFixed(1)}px)`; cur.style.filter = `blur(${(p * 5).toFixed(2)}px)`; }
+      if(k < 1) requestAnimationFrame(f); else fin(); };
+    requestAnimationFrame(f);
+  }
+  function closeTap(){ if(pushed){ pushed = false; history.back(); } else { history.replaceState(null, '', J.to === 1 ? '#journal' : '#brew'); close(); } }
+  function start(y){ want = +y || latest() || barYear(); pushed = true; if(location.hash === '#year') route(); else location.hash = 'year'; }
+  function route(){                                           // called by the app's route() on #year
+    if(root && !root.hidden) return;
+    if(!loaded){ pending = true; return; }
+    const y = want || barYear() || latest(); want = null;
+    if(y == null || !open(y)){ pushed = false; history.replaceState(null, '', '#brew'); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+  }
+  function onLoad(){ if(pending){ pending = false; route(); } }
+
+  /* ---------- share: the last card as a story-size picture, made ahead so the share sheet opens on the tap ---------- */
+  function wrap(g, text, maxW){ const out = [], words = String(text).split(' '); let line = '';
+    words.forEach(w => { const t = line ? line + ' ' + w : w; if(g.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t; }); if(line) out.push(line); return out; }
+  function fit(g, text, maxW){ let t = String(text); if(g.measureText(t).width <= maxW) return t; while(t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t.trim() + '…'; }
+  async function prepShare(S2){
+    try{
+      await Promise.all(['italic 400 100px "Instrument Serif"', '400 30px "Geist Mono"', '400 30px Allo'].map(f => document.fonts.load(f).catch(() => {})));
+      const c = document.createElement('canvas'), W = 1080, H = 1920; c.width = W; c.height = H; const g = c.getContext('2d');
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      [[.28, .22, S2.mix[0]], [.78, .62, S2.mix[1] || S2.mix[0]], [.6, .12, S2.mix[2] || S2.mix[0]]].forEach(([x, y, col]) => {
+        const r = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, W * .55), hex = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#5e5e5e';
+        r.addColorStop(0, hex + '55'); r.addColorStop(1, hex + '00'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
+      const M = 96, mono = (s, px, col, x, y, align = 'left') => { g.font = `400 ${px}px "Geist Mono", ui-monospace, monospace`; g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y); };
+      const serif = (s, px, col, x, y) => { g.font = `italic 400 ${px}px "Instrument Serif", Georgia, serif`; g.fillStyle = col; g.textAlign = 'left'; g.fillText(s, x, y); };
+      mono(`DRAWDOWN · YOUR ${S2.y}`, 30, '#8c8c8c', M, 190);
+      serif(`${S2.y},`, 250, '#f4f2ec', M - 8, 450); serif('brewed.', 250, '#f4f2ec', M - 8, 660);
+      const LY = 740, LW = W - M * 2, tones = S2.mix.concat(S2.mix, S2.mix).slice(0, 8);      // the cup label, as tall as its words
+      g.font = 'italic 400 78px "Instrument Serif", Georgia, serif';
+      const h3 = wrap(g, `${S2.cups} cup${S2.cups === 1 ? '' : 's'}.${S2.bags.length ? ` ${S2.bags.length} bag${S2.bags.length === 1 ? '' : 's'}.` : ''}${S2.origins.length ? ` ${S2.origins.length} origin${S2.origins.length === 1 ? '' : 's'}.` : ''}`, LW - 72).slice(0, 2);
+      const yH = LY + 270, yBest = yH + (h3.length - 1) * 82 + 66, yCode = yBest + 42, LB = yCode + 46;
+      g.fillStyle = '#f4f2ec'; g.fillRect(M, LY, LW, LB - LY);
+      tones.forEach((col, i) => { g.fillStyle = /^#[0-9a-f]{6}$/i.test(col) ? col : '#8c8c8c'; g.fillRect(M + i * LW / 8, LY, LW / 8 + 1, 180); });
+      h3.forEach((t, i) => serif(t, 78, '#000', M + 36, yH + i * 82));
+      g.font = '400 27px "Geist Mono", ui-monospace, monospace';
+      mono(fit(g, `BEST CUP · ${(S2.best.bean.name || 'Unnamed beans').toUpperCase()}`, LW - 72), 27, '#333', M + 36, yBest);
+      mono(fit(g, code(S2.best), LW - 72), 27, '#333', M + 36, yCode);
+      const rows = [['TYPE', `${S2.type[0]} ${S2.type[1]}`.replace(/\.$/, '')], S2.tagc.length ? ['FLAVOUR', cap(S2.tagc[0][0])] : null,
+        S2.sour + S2.bitter ? ['TEAM', S2.sour > S2.bitter ? 'Sour' : S2.bitter > S2.sour ? 'Bitter' : 'Both'] : null, S2.minutes ? ['AT THE KETTLE', S2.minutes >= 120 ? `${Math.round(S2.minutes / 60)} hours` : `${S2.minutes} minutes`] : null].filter(Boolean).slice(0, 3);
+      let ry = LB + 130; g.fillStyle = '#3a3a3a'; g.fillRect(M, ry - 60, LW, 2);
+      rows.forEach(([k, v]) => { mono(k, 26, '#8c8c8c', M, ry); g.font = 'italic 400 56px "Instrument Serif", Georgia, serif'; g.fillStyle = '#f4f2ec'; g.textAlign = 'right'; g.fillText(fit(g, v, LW - 360), W - M, ry + 6);
+        g.fillStyle = '#3a3a3a'; g.fillRect(M, ry + 40, LW, 2); ry += 100; });
+      const mk = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = 'assets/mark.svg'; });
+      if(mk) g.drawImage(mk, M, H - 200, 66, 85);
+      serif('drawdown', 64, '#f4f2ec', M + (mk ? 92 : 0), H - 130);
+      mono('JUSTJERONIMO.GITHUB.IO/COFFEE', 24, '#5e5e5e', W - M, H - 136, 'right');
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')); if(!blob) return;
+      shareFile = new File([blob], `drawdown-${S2.y}.png`, { type:'image/png' });
+    }catch(e){ console.warn('share image', e); }
+  }
+  function share(btn, S2){
+    if(!shareFile){ btn.textContent = 'One moment…'; setTimeout(() => { btn.textContent = 'Share your year'; }, 900); return; }
+    const data = { files:[shareFile], title:`My ${S2.y} in coffee` };
+    if(navigator.canShare && navigator.canShare(data)){ navigator.share(data).catch(() => {}); return; }
+    const a = document.createElement('a'), u = URL.createObjectURL(shareFile); a.href = u; a.download = shareFile.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000); btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = 'Share your year'; }, 1400);
+  }
+
+  return { barHTML, rowHTML, hide, start, route, onLoad, close, open, stats, latest, barYear,
+    get isOpen(){ return !!root && !root.hidden; }, get player(){ return state; }, get shareFile(){ return shareFile; } };
+})();
 
 /* ---------- boot ---------- */
 route();
