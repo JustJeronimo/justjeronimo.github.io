@@ -551,7 +551,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .fl-ask[aria-expanded=true]{border-color:var(--label)}
 .fl-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--ease)}
 .fl-drawer.on{grid-template-rows:1fr}.fl-drawer>div{overflow:hidden;min-height:0}
-.fl-drawer .fl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 12px;margin:0}.fl-drawer .fl-btn{white-space:nowrap;min-width:0}
+.fl-drawer .fl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;margin:0}.fl-dlinks{margin:12px 0 14px}.fl-drawer .fl-btn{white-space:nowrap;min-width:0}
 .fl-fold{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;background:none;border:0;border-bottom:1px solid var(--grp3);color:var(--sec);font:inherit;font-size:15px;text-align:left}
 .fl-fold .chev{transition:transform .3s var(--ease)}.fl-fold[aria-expanded=true] .chev{transform:rotate(90deg)}
 .fl-done .fl-nm,.fl-done .fl-mt{color:var(--off)}.fl-done .thumb,.fl-done .pal{opacity:.45;filter:grayscale(.6)}
@@ -908,7 +908,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.30 · 1 Jan 2027';
+const APP_VERSION = '1.31 · 1 Jan 2027';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -1614,16 +1614,16 @@ function beanIdleDays(b){
 const onShelf = () => S.beans.filter(b => !b.finished);
 function stepBeans(p){
   const thumb = b => b.photo ? `<img class="thumb" src="${esc(b.photo)}" alt="">` : palHTML(beanPalette(b));
+  /* every bag on the shelf works the same (v1.31): tap the row or "Empty?" and Brew this / Bag's empty fold open,
+     with Edit under them. Bags not brewed in two weeks say when the last cup was. */
   const rows = onShelf().map(b => {
-    const d = daysOff(b.roastDate), on = p.beanId === b.id, idle = beanIdleDays(b), open = flow.ask === b.id;
-    if(idle != null) return `<div class="fl-stack" data-bean="${b.id}"><div class="fl-row"><button class="fl-opt" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">
-        ${thumb(b)}<span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">Last cup ${idle} days ago</span></span>
-        ${on ? '<span class="fl-tick" aria-hidden="true">✓</span>' : ''}</button><button class="fl-ask" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">Empty?</button></div>
-      <div class="fl-drawer${open ? ' on' : ''}" id="ask-${b.id}"><div><div class="fl-two"><button class="fl-btn" data-act="finishBean" data-id="${b.id}" ${open ? '' : 'tabindex="-1"'}>Bag’s empty</button><button class="fl-btn ol" data-act="keepBean" data-id="${b.id}" ${open ? '' : 'tabindex="-1"'}>Still brewing</button></div></div></div></div>`;
-    return `<div class="fl-row"><button class="fl-opt" data-act="pickBean" data-id="${b.id}" aria-pressed="${on}">
-      ${thumb(b)}
-      <span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">${esc([b.roaster, b.origin, b.process].filter(Boolean).join(' · ') || 'No details yet')}${d != null ? ` · ${d} days` : ''}</span></span>
-      ${on ? '<span class="fl-tick" aria-hidden="true">✓</span>' : ''}</button><button class="fl-edit" data-act="bean" data-id="${b.id}">Edit</button></div>`; }).join('');
+    const d = daysOff(b.roastDate), on = p.beanId === b.id, idle = beanIdleDays(b), open = flow.ask === b.id, tab = open ? '' : 'tabindex="-1"';
+    const meta = idle != null ? `Last cup ${idle} days ago` : esc([b.roaster, b.origin, b.process].filter(Boolean).join(' · ') || 'No details yet') + (d != null ? ` · ${d} days` : '');
+    return `<div class="fl-stack" data-bean="${b.id}"><div class="fl-row"><button class="fl-opt" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">
+        ${thumb(b)}<span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">${meta}</span></span>
+        ${on ? '<span class="fl-tick" aria-label="Brewing this">✓</span>' : ''}</button><button class="fl-ask" data-act="askBean" data-id="${b.id}" aria-expanded="${open}" aria-controls="ask-${b.id}">Empty?</button></div>
+      <div class="fl-drawer${open ? ' on' : ''}" id="ask-${b.id}"><div><div class="fl-two"><button class="fl-btn" data-act="keepBean" data-id="${b.id}" ${tab}>Brew this</button><button class="fl-btn ol" data-act="finishBean" data-id="${b.id}" ${tab}>Bag’s empty</button></div>
+        <p class="fl-links fl-dlinks"><button class="link" data-act="bean" data-id="${b.id}" ${tab}>Edit bag</button></p></div></div></div>`; }).join('');
   const done = S.beans.filter(b => b.finished).sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
   const doneRows = done.map(b => { const n = S.brews.filter(x => x.beanId === b.id), best = Math.max(0, ...n.map(x => x.rating || 0));
     return `<div class="fl-row fl-done"><button class="fl-opt" data-act="bean" data-id="${b.id}">${thumb(b)}<span class="c-main"><span class="fl-nm">${esc(beanLabel(b))}</span><span class="fl-mt">Finished ${esc(fmtDay(b.finished))} · ${n.length} brew${n.length === 1 ? '' : 's'}${best ? ` · best ★${best}` : ''}</span></span></button><button class="fl-again" data-act="againBean" data-id="${b.id}">Brew again</button></div>`; }).join('');
@@ -2710,7 +2710,7 @@ const ACT = {
     document.querySelectorAll('.fl-stack[data-bean]').forEach(st => { const on = st.dataset.bean === flow.ask;
       st.querySelector('.fl-drawer').classList.toggle('on', on);
       st.querySelectorAll('[aria-expanded]').forEach(x => x.setAttribute('aria-expanded', String(on)));
-      st.querySelectorAll('.fl-drawer .fl-btn').forEach(x => on ? x.removeAttribute('tabindex') : x.setAttribute('tabindex', '-1')); }); },
+      st.querySelectorAll('.fl-drawer .fl-btn, .fl-drawer .link').forEach(x => on ? x.removeAttribute('tabindex') : x.setAttribute('tabindex', '-1')); }); },
   finishBean(id){ finishBean(id); },
   async keepBean(id){ const b = beanById(id); if(!b) return; flow.ask = null; await save({ ...b, keptAt: new Date().toISOString() }); ACT.pickBean(id); },
   async againBean(id){ const b = beanById(id); if(!b) return; const { finished, ...rest } = b; await save({ ...rest, keptAt: new Date().toISOString() }); closeSheet(); ACT.pickBean(id); SFX.snap(); },

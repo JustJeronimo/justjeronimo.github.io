@@ -128,9 +128,9 @@ with sync_playwright() as p:
     check('brew logged', pg.evaluate('S.brews.length') == 2 and nb['rating'] == 4 and nb['tags'] == ['sweet'] and nb['notes'] == 'Stone fruit' and nb['time'] >= 75, str(nb))
     pg.evaluate('closeSheet()'); pg.wait_for_timeout(500)
     pg.click('.fl-step [data-act=step][data-id="0"]'); pg.wait_for_timeout(500)
-    check('beans step opens', pg.locator('[data-act=pickBean]').count() == 1)
+    check('beans step opens', pg.locator('.fl-stack[data-bean]').count() == 1)
     pg.screenshot(path='/tmp/drawdown-beans.png')
-    pg.click('[data-act=pickBean]'); pg.wait_for_timeout(500)
+    pg.click('.fl-stack[data-bean] .fl-nm'); pg.wait_for_timeout(450); pg.click('.fl-stack[data-bean] [data-act=keepBean]'); pg.wait_for_timeout(500)
     check('picking beans moves to recipe', 'Recipe' in pg.inner_text('.fl-step.on .fl-sh'))
 
     # 2b. DialKit-style sliders in Adjust: drag, tap-snap, type a value, grind steps
@@ -234,7 +234,10 @@ with sync_playwright() as p:
       save({ id:'brew_z', kind:'brew', date:new Date(Date.now() - 20 * 864e5).toISOString(), setupId:'setup_a', beanId:'bean_z', gid:'fellow-ode-2', dose:15, water:250, grind:'4.1', temp:94, bloomWater:45, bloomTime:45, time:180, rating:5, tags:[], notes:'' });
       flow.step = 0; render(); })()"""); pg.wait_for_timeout(400)
     check('idle bag: Empty? and last cup', pg.locator('.fl-stack[data-bean=bean_z] .fl-ask').inner_text() == 'Empty?' and 'Last cup 20 days ago' in pg.inner_text('.fl-stack[data-bean=bean_z]'))
-    check('fresh bag: no question', pg.locator('.fl-stack[data-bean=bean_a]').count() == 0)
+    check('every bag: same row, Empty? on each', pg.locator('.fl-stack[data-bean=bean_a] .fl-ask').count() == 1 and 'Last cup' not in pg.inner_text('.fl-stack[data-bean=bean_a]'))
+    pg.click('.fl-stack[data-bean=bean_a] .fl-nm'); pg.wait_for_timeout(450)
+    check('a bag you brew daily opens the same way', pg.is_visible('[data-act=finishBean][data-id=bean_a]') and pg.is_visible('[data-act=keepBean][data-id=bean_a]') and pg.is_visible('.fl-stack[data-bean=bean_a] [data-act=bean]'))
+    pg.click('.fl-stack[data-bean=bean_a] .fl-ask'); pg.wait_for_timeout(450)
     pg.click('.fl-stack[data-bean=bean_z] .fl-nm'); pg.wait_for_timeout(500)
     check('tap the row opens the buttons', pg.evaluate("document.querySelector('.fl-stack[data-bean=bean_z] .fl-drawer').classList.contains('on')") and pg.is_visible('[data-act=finishBean][data-id=bean_z]'))
     pg.click('.fl-stack[data-bean=bean_z] .fl-ask'); pg.wait_for_timeout(500)
@@ -246,7 +249,7 @@ with sync_playwright() as p:
     pg.click('#undo button'); pg.wait_for_timeout(500)
     check('undo puts it back', not pg.evaluate("!!beanById('bean_z').finished") and pg.locator('.fl-stack[data-bean=bean_z]').count() == 1)
     pg.click('.fl-stack[data-bean=bean_z] .fl-nm'); pg.wait_for_timeout(450); pg.click('[data-act=keepBean][data-id=bean_z]'); pg.wait_for_timeout(500)
-    check('still brewing: quiet for two weeks and picked', pg.evaluate("beanIdleDays(beanById('bean_z')) === null && curPlan().beanId === 'bean_z'"))
+    check('brew this: quiet for two weeks and picked', pg.evaluate("beanIdleDays(beanById('bean_z')) === null && curPlan().beanId === 'bean_z'"))
     pg.evaluate("(async () => { const b = beanById('bean_z'); await save({ ...b, keptAt: undefined }); await finishBean('bean_z'); flow.step = 0; flow.showDone = true; render(); })()"); pg.wait_for_timeout(500)
     check('finished row shows brews and best', 'Old Bag' in pg.inner_text('.fl-done') and '1 brew' in pg.inner_text('.fl-done') and '★5' in pg.inner_text('.fl-done'))
     pg.click('.fl-done [data-act=againBean]'); pg.wait_for_timeout(500)
