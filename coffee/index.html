@@ -1129,7 +1129,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.34 · 1 Jan 2027';
+const APP_VERSION = '1.35 · 1 Jan 2027';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -1506,6 +1506,8 @@ const SFX = (() => {
     get silent(){ return silentOK; },
     get state(){ return ctx ? ctx.state : 'none'; },
     get ready(){ return Object.keys(buf).length; },
+    get ctx(){ return ctx; },
+    wake(force){ if(!force && !on) return; const o = on; on = true; unlock(); on = o; },   // the year review's music can play with clicks off
     setSilent(v){ silentOK = v; try { localStorage.setItem('drawdown-sound-silent', v ? 'on' : 'off'); } catch(e){} session(); },
     set(v){ on = v; try { localStorage.setItem('drawdown-sound', v ? 'on' : 'off'); } catch(e){} if(v){ unlock(); setTimeout(() => this.tap(), 30); } },
     // slider detent: f = position 0..1 nudges the pitch; fast drags get softer, lighter clicks
@@ -3062,11 +3064,12 @@ const WR = (() => {
   const yearOfBrew = b => b.date ? new Date(b.date).getFullYear() : null;
   const brewsIn = y => S.brews.filter(b => yearOfBrew(b) === y);
   const live = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 20;
-  function latest(now = new Date()){                          // last year's review, or this year's from 20 Dec
-    const y = live(now) ? now.getFullYear() : now.getFullYear() - 1;
-    return brewsIn(y).length >= MIN ? y : null;
+  function latest(now = new Date()){                          // v1.35: from 20 Dec until 9 Jan, gone by itself on 10 Jan
+    const y = live(now) ? now.getFullYear() : now.getMonth() === 0 && now.getDate() < 10 ? now.getFullYear() - 1 : null;
+    return y != null && brewsIn(y).length >= MIN ? y : null;
   }
-  function barYear(now = new Date()){ const y = latest(now); return y != null && seen()[y] !== 'hidden' ? y : null; }   // v1.34: stays on Next cup, × hides it
+  const hidNow = y => { try{ return sessionStorage.getItem(KEY + '-hid') === String(y); }catch(e){ return false; } };
+  function barYear(now = new Date()){ const y = latest(now); return y != null && !hidNow(y) ? y : null; }   // × hides it until the app is opened again
   function mini(y){ const B = brewsIn(y), c = new Map(); B.forEach(b => b.beanId && c.set(b.beanId, (c.get(b.beanId) || 0) + 1));
     const tones = [...c].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => vivid(palOf(beanById(id))));
     while(tones.length < 4) tones.push(GREYS[tones.length]); return { n: B.length, tones }; }
@@ -3081,7 +3084,7 @@ const WR = (() => {
       <button class="wr-x" data-act="wrHide" data-id="${y}" aria-label="Hide your ${y} in coffee">${X_ICON}</button></div></div>`;
   }
   function hide(y, btn){
-    mark(y, 'hidden'); const bar = btn && btn.closest('.wr-bar'); if(!bar) return render();
+    try{ sessionStorage.setItem(KEY + '-hid', String(y)); }catch(e){} const bar = btn && btn.closest('.wr-bar'); if(!bar) return render();
     bar.classList.add('wr-gone'); setTimeout(() => bar.remove(), 320);
   }
 
@@ -3383,6 +3386,38 @@ const WR = (() => {
     return { end, done };
   }
 
+  /* ---------- music (v1.35): a jazz bed under the story. Fades in with the fill, muffles while you hold,
+     stops when the app goes to the background, drains out with the close. Speaker button = on/off, remembered. ---------- */
+  const MUSIC_URL = 'assets/year-jazz.mp3', MKEY = 'drawdown-wr-music', VOL = .55;
+  let mBuf = null, mLoad = null, mSrc = null, mGain = null, mLp = null, mAt = 0, mT0 = 0, mWant = false, mHeld = false;
+  const musicOn = () => { try{ const v = localStorage.getItem(MKEY); return v ? v === 'on' : SFX.on; }catch(e){ return SFX.on; } };
+  const mFetch = () => mLoad || (mLoad = fetch(MUSIC_URL).then(r => { if(!r.ok) throw new Error('music ' + r.status); return r.arrayBuffer(); }).catch(e => { mLoad = null; throw e; }));
+  async function mPlay(from = 0){
+    mWant = true; SFX.wake(true); const ac = SFX.ctx; if(!ac || mSrc) return;
+    try{ if(!mBuf){ const ab = await mFetch(); mBuf = await new Promise((res, rej) => ac.decodeAudioData(ab.slice(0), res, rej)); } }catch(e){ console.warn('year music', e); const b = root && root.querySelector('.w-spk'); if(b) b.hidden = true; return; }
+    if(!mWant || mSrc || !root || root.hidden) return;
+    mLp = ac.createBiquadFilter(); mLp.type = 'lowpass'; mLp.Q.value = .5; mLp.frequency.value = mHeld ? 650 : 18000;
+    mGain = ac.createGain(); mGain.gain.value = 0;
+    mSrc = ac.createBufferSource(); mSrc.buffer = mBuf; mSrc.loop = true; mSrc.connect(mLp).connect(mGain).connect(ac.destination);
+    const t = ac.currentTime, off = from % mBuf.duration; mSrc.start(t, off); mT0 = t - off;
+    mGain.gain.setValueAtTime(0, t); mGain.gain.setTargetAtTime(VOL * (mHeld ? .6 : 1), t, .7);
+  }
+  function mStop(fade = .9){
+    mWant = false; const ac = SFX.ctx; if(!mSrc || !ac) return; const s = mSrc, t = ac.currentTime;
+    mAt = mBuf ? (t - mT0) % mBuf.duration : 0;
+    mGain.gain.cancelScheduledValues(t); mGain.gain.setTargetAtTime(0, t, fade / 4); try{ s.stop(t + fade + .1); }catch(e){}
+    mSrc = null;
+  }
+  function mHold(h){
+    mHeld = h; const ac = SFX.ctx; if(!mSrc || !ac) return; const t = ac.currentTime;
+    mLp.frequency.cancelScheduledValues(t); mLp.frequency.setTargetAtTime(h ? 650 : 18000, t, h ? .1 : .22);
+    mGain.gain.cancelScheduledValues(t); mGain.gain.setTargetAtTime(VOL * (h ? .6 : 1), t, .18);
+  }
+  const SPK_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+  const SPK_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function paintSpk(){ const b = root && root.querySelector('.w-spk'); if(!b) return; const v = musicOn(); b.innerHTML = v ? SPK_ON : SPK_OFF; b.setAttribute('aria-pressed', String(v)); b.setAttribute('aria-label', v ? 'Music off' : 'Music on'); }
+  function toggleMusic(){ const v = !musicOn(); try{ localStorage.setItem(MKEY, v ? 'on' : 'off'); }catch(e){} if(v) mPlay(mAt); else mStop(.5); paintSpk(); }
+
   /* ---------- the player ---------- */
   let root = null, state = null, pushed = false, pending = false, want = null, focusBack = null, shareFile = null, closing = false, opening = false;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3390,7 +3425,7 @@ const WR = (() => {
     const cards = CARDS.filter(c => !c.when || c.when(S2)), N = cards.length;
     root.innerHTML = `<div class="w-st"><div class="w-cards"></div><svg class="w-edgesvg" aria-hidden="true"><path class="w-edge"/></svg><div class="w-grain"></div>
       <div class="w-chrome"><div class="w-bars">${cards.map(() => '<i><b></b></i>').join('')}</div>
-        <div class="w-row"><span class="w-ct">${S2.y} · <b class="w-cn">01</b>/${pad2(N)}</span><button class="w-x" data-w="close" aria-label="Close">${X_ICON}</button></div></div></div>`;
+        <div class="w-row"><span class="w-ct">${S2.y} · <b class="w-cn">01</b>/${pad2(N)}</span><button class="w-x w-spk" data-w="music"></button><button class="w-x" data-w="close" aria-label="Close">${X_ICON}</button></div></div></div>`;
     const st = root.querySelector('.w-st'), box = st.querySelector('.w-cards'), fills = [...st.querySelectorAll('.w-bars b')], cn = st.querySelector('.w-cn');
     let i = -1, cur = null, trans = null, elapsed = 0, paused = false, held = false, answered = true, raf = 0, last = performance.now(), alive = true;
     const ctl = { answered(){ answered = true; elapsed = Math.max(0, (cards[i].dur || CARD_MS) - 3800); } };
@@ -3417,15 +3452,15 @@ const WR = (() => {
       raf = requestAnimationFrame(loop);
     };
     let downAt = 0, holdT = 0;
-    const down = e => { if(closing || opening || e.target.closest('button')) return; downAt = performance.now(); held = false; holdT = setTimeout(() => { held = true; root.classList.add('w-held'); setPaused(true); }, 190); };
+    const down = e => { if(closing || opening || e.target.closest('button')) return; downAt = performance.now(); held = false; holdT = setTimeout(() => { held = true; root.classList.add('w-held'); setPaused(true); mHold(true); }, 190); };
     const up = e => { if(!downAt) return; clearTimeout(holdT); downAt = 0;
-      if(held){ held = false; root.classList.remove('w-held'); if(!document.hidden) setPaused(false); return; }
+      if(held){ held = false; root.classList.remove('w-held'); mHold(false); if(!document.hidden) setPaused(false); return; }
       const r = st.getBoundingClientRect(); SFX.tap(); if(e.clientX - r.left < r.width * .3) show(i - 1, -1); else show(i + 1, 1); };
-    const cancel = () => { clearTimeout(holdT); downAt = 0; if(held){ held = false; root.classList.remove('w-held'); setPaused(false); } };
+    const cancel = () => { clearTimeout(holdT); downAt = 0; if(held){ held = false; root.classList.remove('w-held'); mHold(false); setPaused(false); } };
     const click = e => { const b = e.target.closest('[data-w]'); if(!b) return; SFX.tap();
-      if(b.dataset.w === 'close') closeTap(); else if(b.dataset.w === 'replay') show(0, -1); else if(b.dataset.w === 'share') share(b, S2); };
+      if(b.dataset.w === 'close') closeTap(); else if(b.dataset.w === 'music') toggleMusic(); else if(b.dataset.w === 'replay') show(0, -1); else if(b.dataset.w === 'share') share(b, S2); };
     const key = e => { if(e.key === 'ArrowRight') show(i + 1, 1); else if(e.key === 'ArrowLeft') show(i - 1, -1); else if(e.key === ' '){ e.preventDefault(); setPaused(!paused); } else if(e.key === 'Escape') closeTap(); };
-    const vis = () => { if(document.hidden) setPaused(true); else if(!held) setPaused(false); };
+    const vis = () => { if(document.hidden){ setPaused(true); mStop(.2); } else { if(!held) setPaused(false); if(musicOn() && !closing) mPlay(mAt); } };
     st.addEventListener('pointerdown', down); st.addEventListener('pointerup', up); st.addEventListener('pointercancel', cancel); st.addEventListener('click', click);
     document.addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
     return {
@@ -3441,7 +3476,7 @@ const WR = (() => {
     root = root || $('#wr'); focusBack = document.activeElement; if(!seen()[y]) mark(y, 'watched');
     root.classList.remove('w-paused', 'w-held'); root.style.clipPath = '';           // a fresh start: closing froze the last one
     root.hidden = false; closing = false; document.body.classList.add('wr-up'); root.setAttribute('aria-label', `Your ${y} in coffee`);
-    state = mountPlayer(S2); shareFile = null; prepShare(S2);
+    state = mountPlayer(S2); shareFile = null; prepShare(S2); mAt = 0; mHeld = false; paintSpk(); if(musicOn()) mPlay(0);
     const st = root.querySelector('.w-st'), edge = root.querySelector('.w-edge');
     if(reduce()){ root.animate([{ opacity:0 }, { opacity:1 }], { duration:200 }); state.start(); render(); }
     else opening = true;
@@ -3458,7 +3493,7 @@ const WR = (() => {
     return true;
   }
   function close(){
-    if(!root || root.hidden || closing) return; closing = true; pushed = false; state && state.freeze();
+    if(!root || root.hidden || closing) return; closing = true; pushed = false; state && state.freeze(); mStop(.9);
     const st = root.querySelector('.w-st'), cur = root.querySelector('.w-cur .w-in'), edge = root.querySelector('.w-edge');
     const fin = () => { state && state.stop(); state = null; root.hidden = true; root.innerHTML = ''; root.style.clipPath = ''; root.classList.remove('w-paused', 'w-held'); closing = false;
       document.body.classList.remove('wr-up'); if(focusBack && focusBack.focus) try{ focusBack.focus({ preventScroll:true }); }catch(e){} render(); };
@@ -3471,7 +3506,7 @@ const WR = (() => {
     requestAnimationFrame(f);
   }
   function closeTap(){ if(pushed){ pushed = false; history.back(); } else { history.replaceState(null, '', J.to === 1 ? '#journal' : '#brew'); close(); } }
-  function start(y){ want = +y || latest() || barYear(); pushed = true; if(location.hash === '#year') route(); else location.hash = 'year'; }
+  function start(y){ want = +y || latest() || barYear(); pushed = true; if(musicOn()){ SFX.wake(true); mFetch().catch(() => {}); } if(location.hash === '#year') route(); else location.hash = 'year'; }
   function route(){                                           // called by the app's route() on #year
     if(root && !root.hidden) return;
     if(!loaded){ pending = true; return; }
@@ -3528,7 +3563,8 @@ const WR = (() => {
   }
 
   return { barHTML, hide, start, route, onLoad, close, open, stats, latest, barYear,
-    get isOpen(){ return !!root && !root.hidden; }, get player(){ return state; }, get shareFile(){ return shareFile; } };
+    get isOpen(){ return !!root && !root.hidden; }, get player(){ return state; }, get shareFile(){ return shareFile; },
+    get music(){ return { on: musicOn(), playing: !!mSrc, lp: mLp ? mLp.frequency.value : null, at: mAt }; } };
 })();
 
 /* ---------- boot ---------- */
