@@ -1132,7 +1132,7 @@ const GRINDERS = [
 const GMAP = Object.fromEntries(GRINDERS.map(g => [g.id, g]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
 function gName(g){ return g ? `${g.brand} ${g.model}` : ''; }
-const APP_VERSION = '1.32 · 1 Jan 2027';
+const APP_VERSION = '1.33 · 1 Jan 2027';
 /* small 3D render per grinder (coffee/assets/grinders/<id>.png); hidden when the file isn't there */
 function gImg(g, cls = 'gimg'){ return g ? `<img class="${cls}" src="assets/grinders/${g.id}.png" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''; }
 function matchGrinder(name){
@@ -3022,7 +3022,7 @@ $('#pick').addEventListener('change', e => { const f = e.target.files?.[0]; if(f
    hide it; the Journal keeps a row to watch it again. Opening fills the screen like a cup, each card drains away to
    the next (back fills it up), closing drains the whole thing. Tap right = next, left = back, hold = pause. */
 const WR = (() => {
-  const MIN = 5, KEY = 'drawdown-wrapped', CARD_MS = 7000;
+  const MIN = 1, KEY = 'drawdown-wrapped', CARD_MS = 7000;      // one cup is enough for a (short) story
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const MONTHS_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
@@ -3126,7 +3126,7 @@ const WR = (() => {
       fastest: timed.length ? timed.reduce((m, b) => b.time < m.time ? b : m) : null, slowest: timed.length ? timed.reduce((m, b) => b.time > m.time ? b : m) : null,
       shortest: notes.length ? notes.reduce((m, b) => wc(b.note) < wc(m.note) ? b : m) : null, longest: notes.length ? notes.reduce((m, b) => wc(b.note) > wc(m.note) ? b : m) : null, wc,
       mix: bags.slice(0, 6).map(x => vivid(palOf(x.bean))).concat(bags.length ? [] : [GREYS[0]]),
-      rx: [missing ? `Try something from ${missing}.` : 'Try a Geisha. Just once.',
+      rx: [cups < 10 ? 'Log a few more cups. Next year’s story gets longer.' : missing ? `Try something from ${missing}.` : 'Try a Geisha. Just once.',
         sour >= bitter ? 'Sour cup? One click finer. You know this.' : 'Bitter cup? One click coarser. You know this.',
         early >= .5 ? 'Sleep in once. The beans will wait.' : 'Brew one before nine. It’s nice out there.'] };
   }
@@ -3144,9 +3144,9 @@ const WR = (() => {
   const fact = (i, label, value, quip, cls = '') => `<div class="w-fact ${cls} w-f" style="--dl:${D(i)}ms"><span class="w-fl">${label}</span><span class="w-fv">${value}</span><span class="w-fq">${quip}</span></div>`;
   const code = b => [b.dose && b.water ? `${b.dose}/${b.water}` : '', b.grind !== '' ? `G${b.grind}` : '', b.temp ? `${b.temp}°` : '', b.time ? mmss(b.time) : '', b.rating ? `★${b.rating}` : ''].filter(Boolean).join(' · ');
   const weight = g => g < 1000 ? `${Math.round(g)} g` : `${(g / 1000).toFixed(1)} kg`;
-  const beansLike = kg => kg < .35 ? 'About a pack of butter. But beans.' : kg < .75 ? 'About a jar of peanut butter.' : kg < 1.5 ? 'About a bag of sugar.' : kg < 3 ? 'About a newborn puppy. Don’t weigh the puppy.' : kg < 6 ? 'About a bowling ball.' : 'About a Christmas tree.';
-  const waterLike = L => L < 2 ? 'A big bottle of water.' : L < 8 ? 'A bucket, one filter at a time.' : L < 40 ? 'A toddler’s bath.' : L < 120 ? 'Half a bathtub, through paper.' : 'A full bathtub, through paper.';
-  const workLines = m => { const d = Math.round(m / 480); return m < 60 ? ['A long lunch.', 'Spent watching water.'] : m < 200 ? ['One feature film.', 'Starring: a kettle.'] : m < 360 ? ['An afternoon.', 'Watching water drip.'] : d <= 1 ? ['A working day.', 'Unpaid.'] : [`${cap(word(d))} working days.`, 'Unpaid.']; };
+  const beansLike = kg => kg < .05 ? 'A handful. Literally.' : kg < .12 ? 'About a bar of chocolate.' : kg < .35 ? 'About a pack of butter. But beans.' : kg < .75 ? 'About a jar of peanut butter.' : kg < 1.5 ? 'About a bag of sugar.' : kg < 3 ? 'About a newborn puppy. Don’t weigh the puppy.' : kg < 6 ? 'About a bowling ball.' : 'About a Christmas tree.';
+  const waterLike = L => L < .8 ? 'Less than a bottle of wine.' : L < 2 ? 'A big bottle of water.' : L < 8 ? 'A bucket, one filter at a time.' : L < 40 ? 'A toddler’s bath.' : L < 120 ? 'Half a bathtub, through paper.' : 'A full bathtub, through paper.';
+  const workLines = m => { const d = Math.round(m / 480); return m < 15 ? ['Shorter than a shower.', 'Efficient.'] : m < 60 ? ['A long lunch.', 'Spent watching water.'] : m < 200 ? ['One feature film.', 'Starring: a kettle.'] : m < 360 ? ['An afternoon.', 'Watching water drip.'] : d <= 1 ? ['A working day.', 'Unpaid.'] : [`${cap(word(d))} working days.`, 'Unpaid.']; };
   const hourQuip = h => h < 7 ? 'Before the birds.' : h < 9 ? 'Right on time.' : h < 12 ? 'A civilised hour.' : h < 18 ? 'Afternoon person.' : 'Night owl. Decaf, hopefully.';
   const TAGQ = { juicy:'Every coffee person’s favourite word. Now it’s yours.', sweet:'Sweet. No sugar added.', chocolatey:'Breakfast and dessert in one cup.', fruity:'Your coffee thinks it’s a smoothie.',
     balanced:'Very Dutch of you.', floral:'Basically tea. Posh tea.', bright:'Sunglasses recommended.', sour:'Lemons, mostly. One click finer.', bitter:'Hmm. One click coarser.',
@@ -3274,9 +3274,9 @@ const WR = (() => {
   const CARDS = [
     { id:'intro', dur:5800, enter: beanRing, html: S2 => `${amb(S2.mix)}<canvas class="w-beans"></canvas><div class="w-in">${eye('drawdown · your year')}
         <h1 class="w-mega w-intro">${ln(`${S2.y},`, 0)}${ln('brewed.', 1)}</h1>
-        ${fd('w-body', 3, 'You made a lot of coffee. <b>We counted every cup.</b>', 'p')}</div>` },
+        ${fd('w-body', 3, S2.cups === 1 ? 'You made a coffee. <b>We counted it.</b>' : S2.cups === 2 ? 'You made two coffees. <b>We counted both.</b>' : S2.cups < 10 ? `You made ${word(S2.cups)} coffees. <b>We counted every one.</b>` : 'You made a lot of coffee. <b>We counted every cup.</b>', 'p')}</div>` },
     { id:'cups', enter: rollAll, html: S2 => `${amb([S2.mix[0], '#9db8dc', S2.mix[1] || S2.mix[0]])}<div class="w-in">${eye('Cups brewed')}
-        <div class="w-mega w-num">${odo(String(S2.cups))}</div><h2 class="w-hl">${ln(S2.cups === 1 ? 'cup of coffee.' : 'cups of coffee.', 1)}</h2>
+        <div class="w-mega w-num">${odo(String(S2.cups))}</div><h2 class="w-hl">${ln(S2.cups === 1 ? 'cup of coffee.' : 'cups of coffee.', 1)}${S2.cups < 5 ? ln(S2.cups === 1 ? 'A warm-up.' : 'Rookie numbers.', 2) : ''}</h2>
         <div class="w-facts">${S2.grams ? fact(2, 'Beans', weight(S2.grams), beansLike(S2.grams / 1000)) : ''}${S2.litres ? fact(3, 'Water', `${S2.litres.toFixed(1)} L`, waterLike(S2.litres), 'w-water') : ''}${S2.bags.length ? fact(4, 'Bags', String(S2.bags.length), S2.bags.length === 1 ? 'Just the one. Loyal.' : S2.weeks / S2.bags.length < 1.4 ? 'About one a week. Roasters love you.' : `One every ${word(Math.round(S2.weeks / S2.bags.length))} weeks.`) : ''}</div></div>` },
     { id:'time', when: S2 => S2.minutes >= 1, enter: rollAll, html: S2 => { const h = S2.minutes / 60, big = h >= 2 ? String(Math.round(h)) : String(S2.minutes);
         return `${amb(['#2e3a4a', '#9db8dc', S2.mix[0]])}<div class="w-in">${eye('At the kettle')}
@@ -3497,7 +3497,7 @@ const WR = (() => {
       g.font = '400 27px "Geist Mono", ui-monospace, monospace';
       mono(fit(g, `BEST CUP · ${(S2.best.bean.name || 'Unnamed beans').toUpperCase()}`, LW - 72), 27, '#333', M + 36, yBest);
       mono(fit(g, code(S2.best), LW - 72), 27, '#333', M + 36, yCode);
-      const rows = [['TYPE', `${S2.type[0]} ${S2.type[1]}`.replace(/\.$/, '')], S2.tagc.length ? ['FLAVOUR', cap(S2.tagc[0][0])] : null,
+      const rows = [S2.cups >= 3 ? ['TYPE', `${S2.type[0]} ${S2.type[1]}`.replace(/\.$/, '')] : null, S2.tagc.length ? ['FLAVOUR', cap(S2.tagc[0][0])] : null,
         S2.sour + S2.bitter ? ['TEAM', S2.sour > S2.bitter ? 'Sour' : S2.bitter > S2.sour ? 'Bitter' : 'Both'] : null, S2.minutes ? ['AT THE KETTLE', S2.minutes >= 120 ? `${Math.round(S2.minutes / 60)} hours` : `${S2.minutes} minutes`] : null].filter(Boolean).slice(0, 3);
       let ry = LB + 130; g.fillStyle = '#3a3a3a'; g.fillRect(M, ry - 60, LW, 2);
       rows.forEach(([k, v]) => { mono(k, 26, '#8c8c8c', M, ry); g.font = 'italic 400 56px "Instrument Serif", Georgia, serif'; g.fillStyle = '#f4f2ec'; g.textAlign = 'right'; g.fillText(fit(g, v, LW - 360), W - M, ry + 6);

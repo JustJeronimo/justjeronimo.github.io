@@ -592,8 +592,20 @@ with sync_playwright() as p:
     check('year: no bar before 20 Dec', pg10.locator('.wr-bar').count() == 0)
     pg10.evaluate('openJournal()'); pg10.wait_for_timeout(900)
     check('year: no row for an unfinished year', pg10.locator('#jrv .wr-row').count() == 0); ctx10.close()
-    pg11, errs11, ctx11 = wr_page('2027-01-05T09:00:00+01:00', seed=wr_seed(WR_BREWS[:4]))
-    check('year: not with four cups', pg11.locator('.wr-bar').count() == 0); ctx11.close()
+    pg11, errs11, ctx11 = wr_page('2027-01-05T09:00:00+01:00', seed=wr_seed([("2025-06-01T07:00:00Z", "sog", 15, 250, "4", 94, 180, 4, [], "ode", "")]))
+    check('year: no bar without a cup that year', pg11.locator('.wr-bar').count() == 0); ctx11.close()
+    TWO = [("2026-11-17T07:48:09Z","str",15,250,"21",94,140,4,["fruity","sour"],"c40",""), ("2026-11-18T06:06:35Z","sog",15,250,"4.1",93,182,5,["sweet","balanced"],"ode","Lovely")]
+    pg14, errs14, ctx14 = wr_page('2027-01-01T18:00:00+01:00', seed=wr_seed(TWO))
+    check('year: two cups get a bar too', '2 CUPS' in pg14.inner_text('.wr-bar').upper(), pg14.inner_text('#view')[:80])
+    pg14.click('.wr-go'); pg14.wait_for_timeout(1400); two = pg14.evaluate('WR.player.ids')
+    check('year: two cups, a short story', two == ['intro', 'cups', 'time', 'top', 'ext', 'words', 'flavour', 'team', 'mosaic', 'pass', 'outro'], ','.join(two))
+    check('year: intro counts both', 'We counted both.' in pg14.inner_text('#wr .w-cur'))
+    pg14.evaluate('WR.player.show(1, 1)'); pg14.wait_for_timeout(2600)
+    check('year: rookie numbers', 'Rookie numbers.' in pg14.inner_text('#wr .w-cur') and 'A handful. Literally.' in pg14.inner_text('#wr .w-cur'), pg14.inner_text('#wr .w-cur')[:160])
+    pg14.evaluate(f'WR.player.show({len(two) - 1}, 1)'); pg14.wait_for_timeout(2600)
+    check('year: two cups, the end', '2 cups. 2 bags.' in pg14.inner_text('#wr .w-cur') and 'Log a few more cups' in pg14.inner_text('#wr .w-cur'), pg14.inner_text('#wr .w-cur')[:160])
+    pg14.screenshot(path='/tmp/drawdown-year-two.png')
+    check('year: no page errors (two cups)', not errs14, '; '.join(errs14)); ctx14.close()
     THIN = [("2026-03-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""), ("2026-05-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""),
             ("2026-06-02T19:10:00Z", None, 0, 0, "", None, None, 0, [], "ode", ""), ("2026-09-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", ""), ("2026-10-02T07:10:00Z", None, 15, 250, "", None, None, 0, [], "ode", "")]
     pg12, errs12, ctx12 = wr_page('2027-01-02T09:00:00+01:00', seed=wr_seed(THIN, []))
